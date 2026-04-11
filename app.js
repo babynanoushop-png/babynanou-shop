@@ -5,11 +5,36 @@
   const STORAGE_KEY = 'maman-zen-data-v1';
   const DAYS = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche'];
   const QUOTES = [
-    "« Tu fais déjà tellement. Sois douce avec toi-même. »",
-    "« Une maison joyeuse vaut mieux qu'une maison parfaite. »",
-    "« Respire. Tu fais de ton mieux, et c'est suffisant. »",
-    "« Prendre soin de soi n'est pas un luxe, c'est une nécessité. »",
-    "« Les petits moments deviennent les grands souvenirs. »"
+    "Tu fais déjà tellement. Sois douce avec toi-même.",
+    "Une maison joyeuse vaut mieux qu'une maison parfaite.",
+    "Respire. Tu fais de ton mieux, et c'est suffisant.",
+    "Prendre soin de soi n'est pas un luxe, c'est une nécessité.",
+    "Les petits moments deviennent les grands souvenirs.",
+    "Aujourd'hui, accorde-toi cinq minutes rien que pour toi.",
+    "Tu n'as pas à être parfaite pour être une maman formidable.",
+    "Chaque sourire de ton enfant est une victoire discrète.",
+    "Ralentir n'est pas reculer, c'est écouter.",
+    "Ton amour est la maison dans laquelle grandissent tes enfants.",
+    "Les meilleures journées ne sont pas toujours les plus productives.",
+    "Dire « non » est aussi une forme d'amour — envers soi.",
+    "Tu apprends chaque jour à devenir la maman que tu rêves d'être.",
+    "Les enfants n'ont pas besoin d'une maman parfaite, juste d'une maman présente.",
+    "Aujourd'hui est une nouvelle page. Respire, tourne-la en douceur.",
+    "La patience est une forme d'amour déguisée en silence.",
+    "Un câlin règle plus de choses qu'on ne l'imagine.",
+    "Ta charge mentale est invisible, mais elle est réelle. Pose-en un morceau.",
+    "Tu n'es pas seule. Des millions de mamans respirent avec toi.",
+    "Fais de la place à la joie, même dans les petits gestes.",
+    "Le désordre de la maison n'enlève rien à la beauté de tes journées.",
+    "Rire avec ses enfants, c'est déjà leur apprendre le bonheur.",
+    "Tu es la boussole de ton foyer — prends soin de toi d'abord.",
+    "Les bras d'une maman sont faits de patience et de tendresse.",
+    "Ce que tes enfants retiendront, c'est le temps, pas les choses.",
+    "Sois fière de tout ce que tu portes, même en silence.",
+    "Un jour à la fois. Parfois une heure à la fois. Ça compte aussi.",
+    "Le repos n'est pas une récompense, c'est un besoin.",
+    "Laisse filer la culpabilité, garde la tendresse.",
+    "Tu es exactement la maman dont tes enfants ont besoin."
   ];
 
   const defaultState = {
@@ -18,8 +43,320 @@
     tasks: [],
     meals: {}, // { Lundi: { midi: '', soir: '' }, ... }
     shopping: [],
-    memories: []
+    memories: [],
+    favoriteRecipes: [] // array of recipe ids
   };
+
+  /* ---------- Recipes catalogue (baby & toddler, up to 6 years) ---------- */
+  const RECIPE_CATEGORIES = [
+    { id: 'all',  label: 'Toutes',     icon: '✨' },
+    { id: '4-6m', label: '4-6 mois',   icon: '🍼' },
+    { id: '6-12m',label: '6-12 mois',  icon: '🥄' },
+    { id: '1-3a', label: '1-3 ans',    icon: '🧸' },
+    { id: '3-6a', label: '3-6 ans',    icon: '🎒' },
+    { id: 'fav',  label: 'Favoris',    icon: '♡' }
+  ];
+
+  const RECIPES = [
+    // ===== 4-6 mois (diversification, purées lisses, sans sel) =====
+    {
+      id: 'car-dx', category: '4-6m', name: 'Purée de carotte douce', emoji: '🥕',
+      time: 20, servings: 2,
+      ingredients: ['2 carottes moyennes', "1 c. à café d'huile d'olive"],
+      steps: [
+        'Éplucher et couper les carottes en rondelles.',
+        'Cuire 15 min à la vapeur jusqu\'à tendreté.',
+        "Mixer finement avec l'huile d'olive pour une texture lisse.",
+        'Laisser tiédir avant de servir.'
+      ],
+      tip: "Ajoute un filet de lait maternel ou infantile pour assouplir la texture.",
+      allergens: []
+    },
+    {
+      id: 'comp-pom', category: '4-6m', name: 'Compote de pomme nature', emoji: '🍎',
+      time: 15, servings: 3,
+      ingredients: ['2 pommes sucrées (gala, golden)', '1 c. à soupe d\'eau'],
+      steps: [
+        'Éplucher, épépiner et couper les pommes en cubes.',
+        'Cuire 10 min à feu doux avec un peu d\'eau.',
+        'Mixer finement, sans sucre ajouté.'
+      ],
+      tip: 'Tu peux préparer une grosse fournée et congeler en portions.',
+      allergens: []
+    },
+    {
+      id: 'pur-cou', category: '4-6m', name: 'Purée de courgette', emoji: '🥒',
+      time: 20, servings: 2,
+      ingredients: ['1 courgette moyenne', '1 c. à café d\'huile de colza'],
+      steps: [
+        'Éplucher partiellement la courgette et la couper en rondelles.',
+        'Cuire 12 min à la vapeur.',
+        'Mixer avec l\'huile pour obtenir une purée lisse.'
+      ],
+      tip: 'La courgette est très digeste, idéale pour débuter la diversification.',
+      allergens: []
+    },
+    {
+      id: 'pur-pan', category: '4-6m', name: 'Purée de panais', emoji: '🌱',
+      time: 25, servings: 2,
+      ingredients: ['1 panais moyen', "1 c. à café d'huile d'olive"],
+      steps: [
+        'Éplucher et couper le panais en dés.',
+        'Cuire 18 min à la vapeur.',
+        "Mixer avec l'huile et un peu d'eau de cuisson si besoin."
+      ],
+      tip: 'Le panais a une saveur sucrée naturelle très appréciée des bébés.',
+      allergens: []
+    },
+
+    // ===== 6-12 mois (textures, protéines, céréales) =====
+    {
+      id: 'pot-cre', category: '6-12m', name: 'Velouté de potimarron', emoji: '🎃',
+      time: 30, servings: 3,
+      ingredients: ['300 g de potimarron', '1 petite pomme de terre', '1 c. à café d\'huile d\'olive'],
+      steps: [
+        'Couper le potimarron (la peau est comestible) et la pomme de terre en dés.',
+        'Cuire 20 min à la vapeur.',
+        'Mixer avec l\'huile. Ajouter du lait infantile pour une texture onctueuse.'
+      ],
+      tip: 'Parfait en dîner avec un filet de lait infantile.',
+      allergens: ['lait']
+    },
+    {
+      id: 'pat-coco', category: '6-12m', name: 'Purée patate douce & coco', emoji: '🍠',
+      time: 25, servings: 3,
+      ingredients: ['1 patate douce moyenne', '2 c. à soupe de lait de coco'],
+      steps: [
+        'Éplucher et cuber la patate douce.',
+        'Cuire 18 min à la vapeur.',
+        'Écraser à la fourchette avec le lait de coco pour une texture semi-lisse.'
+      ],
+      tip: 'Le lait de coco apporte de bonnes graisses pour la croissance.',
+      allergens: []
+    },
+    {
+      id: 'por-avoine', category: '6-12m', name: 'Porridge avoine-banane', emoji: '🥣',
+      time: 10, servings: 1,
+      ingredients: ['3 c. à soupe de flocons d\'avoine fins', '150 ml de lait infantile', '½ banane mûre'],
+      steps: [
+        'Chauffer le lait, verser les flocons et cuire 3-4 min en remuant.',
+        'Écraser la banane et l\'incorporer hors du feu.',
+        'Servir tiède.'
+      ],
+      tip: 'Un petit-déjeuner rassasiant idéal dès 8 mois.',
+      allergens: ['gluten', 'lait']
+    },
+    {
+      id: 'len-cor', category: '6-12m', name: 'Purée lentilles corail & légumes', emoji: '🍲',
+      time: 30, servings: 3,
+      ingredients: ['50 g de lentilles corail', '1 carotte', '½ courgette', "1 c. à café d'huile d'olive"],
+      steps: [
+        'Rincer les lentilles.',
+        'Cuire les lentilles et les légumes coupés en dés dans 300 ml d\'eau, 20 min.',
+        "Mixer avec l'huile pour une purée onctueuse."
+      ],
+      tip: 'Première source de protéines végétales, riche en fer.',
+      allergens: []
+    },
+    {
+      id: 'comp-pcann', category: '6-12m', name: 'Compote poire-cannelle', emoji: '🍐',
+      time: 15, servings: 3,
+      ingredients: ['2 poires mûres', '1 pincée de cannelle'],
+      steps: [
+        'Éplucher et cuber les poires.',
+        'Cuire 8 min à la vapeur ou à l\'étouffée.',
+        'Mixer avec une pointe de cannelle.'
+      ],
+      tip: 'La cannelle s\'introduit autour de 8 mois pour éveiller les papilles.',
+      allergens: []
+    },
+    {
+      id: 'sou-pou', category: '6-12m', name: 'Soupe moulinée poulet & petits légumes', emoji: '🥕',
+      time: 35, servings: 3,
+      ingredients: ['50 g de blanc de poulet', '1 carotte', '1 petite pomme de terre', '½ poireau'],
+      steps: [
+        'Couper les légumes et le poulet en petits dés.',
+        'Cuire dans 400 ml d\'eau pendant 25 min.',
+        'Mixer jusqu\'à la texture souhaitée.'
+      ],
+      tip: 'Ajoute un filet d\'huile d\'olive hors du feu avant de servir.',
+      allergens: []
+    },
+
+    // ===== 12-36 mois (finger food, morceaux, familial) =====
+    {
+      id: 'muf-ban', category: '1-3a', name: 'Muffins banane sans sucre', emoji: '🧁',
+      time: 30, servings: 8,
+      ingredients: ['2 bananes mûres', '2 œufs', '150 g de farine', '1 c. à café de levure', '50 ml d\'huile neutre'],
+      steps: [
+        'Préchauffer le four à 180°C.',
+        'Écraser les bananes, ajouter œufs, huile, farine et levure.',
+        'Verser dans des moules à muffins et cuire 20 min.'
+      ],
+      tip: 'Le sucre naturel de la banane suffit — zéro sucre ajouté.',
+      allergens: ['gluten', 'œuf']
+    },
+    {
+      id: 'bou-pou', category: '1-3a', name: 'Boulettes poulet-carotte', emoji: '🍗',
+      time: 25, servings: 4,
+      ingredients: ['200 g de blanc de poulet haché', '1 carotte râpée', '1 œuf', '2 c. à soupe de chapelure'],
+      steps: [
+        'Mélanger tous les ingrédients dans un bol.',
+        'Former des petites boulettes de la taille d\'une noix.',
+        'Cuire 15 min à la poêle à feu doux ou au four à 180°C.'
+      ],
+      tip: 'Parfaites en finger food, à congeler déjà cuites.',
+      allergens: ['gluten', 'œuf']
+    },
+    {
+      id: 'pat-bol', category: '1-3a', name: 'Pâtes bolognaise douce', emoji: '🍝',
+      time: 30, servings: 3,
+      ingredients: ['150 g de pâtes courtes', '150 g de bœuf haché', '1 carotte râpée', '200 g de coulis de tomates', "1 c. à soupe d'huile d'olive"],
+      steps: [
+        'Faire revenir la carotte râpée 3 min.',
+        'Ajouter le bœuf haché, cuire 5 min.',
+        'Verser le coulis, laisser mijoter 15 min.',
+        'Servir avec les pâtes cuites al dente.'
+      ],
+      tip: 'La carotte râpée cachée booste les légumes en douceur.',
+      allergens: ['gluten']
+    },
+    {
+      id: 'gal-quinoa', category: '1-3a', name: 'Galettes courgette-quinoa', emoji: '🥬',
+      time: 35, servings: 6,
+      ingredients: ['1 courgette râpée', '100 g de quinoa cuit', '1 œuf', '30 g de fromage râpé', '2 c. à soupe de farine'],
+      steps: [
+        'Essorer la courgette râpée dans un linge.',
+        'Mélanger tous les ingrédients.',
+        'Former des galettes, cuire 4 min de chaque côté à la poêle.'
+      ],
+      tip: 'Se mangent aussi bien chaudes que froides dans une boîte à goûter.',
+      allergens: ['gluten', 'œuf', 'lait']
+    },
+    {
+      id: 'pan-ban', category: '1-3a', name: 'Pancakes banane (2 ingrédients)', emoji: '🥞',
+      time: 10, servings: 2,
+      ingredients: ['1 banane mûre', '2 œufs'],
+      steps: [
+        'Écraser la banane à la fourchette.',
+        'Ajouter les œufs battus, mélanger.',
+        'Cuire de petites louches dans une poêle légèrement huilée, 1 min par face.'
+      ],
+      tip: 'Sans farine, sans sucre — parfait pour un petit-déj ou un goûter.',
+      allergens: ['œuf']
+    },
+    {
+      id: 'gau-pat', category: '1-3a', name: 'Gaufres patate douce', emoji: '🧇',
+      time: 25, servings: 4,
+      ingredients: ['200 g de patate douce cuite', '100 g de farine', '2 œufs', '100 ml de lait', '1 c. à café de levure'],
+      steps: [
+        'Écraser la patate douce.',
+        'Ajouter farine, œufs, lait, levure. Fouetter.',
+        'Cuire dans un gaufrier préchauffé, 3-4 min.'
+      ],
+      tip: 'Salées ou sucrées, elles passent partout.',
+      allergens: ['gluten', 'œuf', 'lait']
+    },
+
+    // ===== 3-6 ans (repas famille adaptés) =====
+    {
+      id: 'nug-avoine', category: '3-6a', name: 'Nuggets maison flocons d\'avoine', emoji: '🍗',
+      time: 25, servings: 4,
+      ingredients: ['2 blancs de poulet', '1 œuf battu', '50 g de flocons d\'avoine mixés', 'Un peu de farine'],
+      steps: [
+        'Couper le poulet en morceaux.',
+        'Passer chaque morceau dans la farine, puis l\'œuf, puis les flocons.',
+        'Cuire 12 min au four à 200°C sur une plaque huilée.'
+      ],
+      tip: 'Plus sains que les versions industrielles — à servir avec des crudités.',
+      allergens: ['gluten', 'œuf']
+    },
+    {
+      id: 'cak-jam', category: '3-6a', name: 'Cake salé jambon-courgette', emoji: '🥖',
+      time: 50, servings: 6,
+      ingredients: ['200 g de farine', '3 œufs', '100 ml de lait', '80 ml d\'huile d\'olive', '1 sachet de levure', '1 courgette râpée', '100 g de jambon en dés', '80 g de gruyère râpé'],
+      steps: [
+        'Préchauffer le four à 180°C.',
+        'Mélanger farine, levure, œufs, lait et huile.',
+        'Incorporer la courgette essorée, le jambon et le fromage.',
+        'Verser dans un moule à cake et cuire 40 min.'
+      ],
+      tip: 'Idéal pour un pique-nique ou une lunchbox.',
+      allergens: ['gluten', 'œuf', 'lait']
+    },
+    {
+      id: 'coo-avoine', category: '3-6a', name: 'Cookies flocons d\'avoine & banane', emoji: '🍪',
+      time: 20, servings: 10,
+      ingredients: ['2 bananes mûres', '150 g de flocons d\'avoine', '40 g de pépites de chocolat'],
+      steps: [
+        'Écraser les bananes.',
+        'Mélanger avec les flocons et les pépites.',
+        'Former des petits tas sur une plaque, cuire 15 min à 180°C.'
+      ],
+      tip: 'Zéro sucre ajouté, zéro beurre — le goûter sain par excellence.',
+      allergens: ['gluten', 'lait']
+    },
+    {
+      id: 'smo-frai', category: '3-6a', name: 'Smoothie bowl fraise-banane', emoji: '🍓',
+      time: 5, servings: 1,
+      ingredients: ['1 banane congelée', '100 g de fraises', '3 c. à soupe de yaourt grec', '1 c. à café de miel (si > 1 an)'],
+      steps: [
+        'Mixer tous les ingrédients.',
+        'Verser dans un bol, décorer de fruits frais, de flocons d\'avoine ou de graines.'
+      ],
+      tip: 'Petit-déj coloré que les enfants adorent préparer avec toi.',
+      allergens: ['lait']
+    },
+    {
+      id: 'pes-epi', category: '3-6a', name: 'Pâtes au pesto d\'épinards cachés', emoji: '🌿',
+      time: 20, servings: 3,
+      ingredients: ['200 g de pâtes', '100 g de pousses d\'épinards', '30 g de pignons', '30 g de parmesan', "3 c. à soupe d'huile d'olive"],
+      steps: [
+        'Blanchir les épinards 1 min, les égoutter.',
+        'Mixer avec les pignons, le parmesan et l\'huile.',
+        'Mélanger avec les pâtes cuites.'
+      ],
+      tip: 'Les enfants mangent des épinards sans le savoir — gagné.',
+      allergens: ['gluten', 'lait', 'fruits-à-coque']
+    },
+    {
+      id: 'cre-pom', category: '3-6a', name: 'Crêpes aux pommes', emoji: '🥞',
+      time: 30, servings: 4,
+      ingredients: ['150 g de farine', '2 œufs', '300 ml de lait', '2 pommes', '1 c. à soupe de sucre'],
+      steps: [
+        'Préparer la pâte à crêpes : farine, œufs, lait.',
+        'Couper les pommes en fines rondelles.',
+        'Verser la pâte, déposer les pommes, cuire 2 min de chaque côté.'
+      ],
+      tip: 'Un dessert doux et réconfortant pour le goûter.',
+      allergens: ['gluten', 'œuf', 'lait']
+    },
+    {
+      id: 'cro-mon', category: '3-6a', name: 'Croque-monsieur minute', emoji: '🥪',
+      time: 10, servings: 2,
+      ingredients: ['4 tranches de pain de mie', '2 tranches de jambon', '60 g de gruyère râpé', '1 noix de beurre'],
+      steps: [
+        'Beurrer légèrement les tranches de pain.',
+        'Garnir de jambon et de fromage, refermer.',
+        'Cuire 3 min de chaque côté à la poêle ou 5 min au four.'
+      ],
+      tip: 'Classique indémodable — à servir avec une salade de crudités.',
+      allergens: ['gluten', 'lait']
+    },
+    {
+      id: 'tor-pat', category: '3-6a', name: 'Tortilla pommes de terre', emoji: '🥔',
+      time: 30, servings: 4,
+      ingredients: ['3 pommes de terre moyennes', '1 oignon', '5 œufs', "3 c. à soupe d'huile d'olive"],
+      steps: [
+        'Couper les pommes de terre et l\'oignon en fines lamelles.',
+        'Cuire doucement 15 min à la poêle avec l\'huile.',
+        'Battre les œufs, verser sur les pommes de terre.',
+        'Cuire 5 min à couvert, retourner et finir 3 min.'
+      ],
+      tip: 'Se mange chaude, tiède ou froide — parfaite en lunchbox.',
+      allergens: ['œuf']
+    }
+  ];
 
   let state = load();
   let activeChildId = null;
@@ -102,6 +439,13 @@
 
   function closeModal() {
     modal.classList.add('hidden');
+  }
+
+  function openContentModal(title, innerHtml) {
+    modalTitle.textContent = title;
+    modalForm.innerHTML = innerHtml;
+    modalForm.onsubmit = (e) => e.preventDefault();
+    modal.classList.remove('hidden');
   }
 
   /* ---------- Actions dispatcher ---------- */
@@ -191,11 +535,7 @@
       renderShopping();
     },
 
-    'start-timer': () => startTimer(),
-    'new-quote': () => {
-      const q = QUOTES[Math.floor(Math.random() * QUOTES.length)];
-      document.getElementById('quote').textContent = q;
-    }
+    'start-timer': () => startTimer()
   };
 
   modal.addEventListener('click', (e) => {
@@ -443,6 +783,157 @@
   }
   function escapeAttr(s) { return escapeHtml(s); }
 
+  /* ---------- Recipes ---------- */
+  let activeRecipeFilter = 'all';
+
+  function renderAgeFilters() {
+    const nav = document.getElementById('age-filters');
+    nav.innerHTML = '';
+    RECIPE_CATEGORIES.forEach(cat => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'age-chip' + (cat.id === activeRecipeFilter ? ' active' : '');
+      btn.innerHTML = `<span>${cat.icon}</span>${cat.label}`;
+      btn.addEventListener('click', () => {
+        activeRecipeFilter = cat.id;
+        renderAgeFilters();
+        renderRecipes();
+      });
+      nav.appendChild(btn);
+    });
+  }
+
+  function getFilteredRecipes() {
+    if (activeRecipeFilter === 'all') return RECIPES;
+    if (activeRecipeFilter === 'fav') {
+      return RECIPES.filter(r => state.favoriteRecipes.includes(r.id));
+    }
+    return RECIPES.filter(r => r.category === activeRecipeFilter);
+  }
+
+  function renderRecipes() {
+    const list = document.getElementById('recipes-list');
+    list.innerHTML = '';
+    const recipes = getFilteredRecipes();
+    if (recipes.length === 0) {
+      const msg = activeRecipeFilter === 'fav'
+        ? 'Aucun favori pour le moment. Touche ♡ sur une recette que tu aimes.'
+        : 'Aucune recette dans cette catégorie.';
+      list.innerHTML = `<div class="empty-state">${msg}</div>`;
+      return;
+    }
+    recipes.forEach(r => {
+      const card = document.createElement('div');
+      card.className = 'recipe-card';
+      const isFav = state.favoriteRecipes.includes(r.id);
+      const catLabel = RECIPE_CATEGORIES.find(c => c.id === r.category)?.label || '';
+      card.innerHTML = `
+        <button class="fav-btn ${isFav ? 'active' : ''}" title="Favori" aria-label="Favori">${isFav ? '♥' : '♡'}</button>
+        <div>
+          <div class="recipe-emoji">${r.emoji}</div>
+          <h3>${escapeHtml(r.name)}</h3>
+        </div>
+        <div class="recipe-meta">
+          <span>👶 ${catLabel}</span>
+          <span>⏱ ${r.time} min</span>
+        </div>
+      `;
+      card.querySelector('.fav-btn').addEventListener('click', (e) => {
+        e.stopPropagation();
+        toggleFavoriteRecipe(r.id);
+      });
+      card.addEventListener('click', () => openRecipeDetail(r.id));
+      list.appendChild(card);
+    });
+  }
+
+  function toggleFavoriteRecipe(id) {
+    const idx = state.favoriteRecipes.indexOf(id);
+    if (idx >= 0) state.favoriteRecipes.splice(idx, 1);
+    else state.favoriteRecipes.push(id);
+    save();
+    renderRecipes();
+  }
+
+  function openRecipeDetail(id) {
+    const r = RECIPES.find(x => x.id === id);
+    if (!r) return;
+    const catLabel = RECIPE_CATEGORIES.find(c => c.id === r.category)?.label || '';
+    const allergensHtml = r.allergens && r.allergens.length
+      ? `<h4>Allergènes</h4><div class="allergens">${r.allergens.map(a => `<span>${escapeHtml(a)}</span>`).join('')}</div>`
+      : '';
+    const html = `
+      <div class="recipe-detail">
+        <div style="font-size:2.6rem;line-height:1;margin-bottom:0.4rem">${r.emoji}</div>
+        <div class="meta">
+          <span>👶 ${catLabel}</span>
+          <span>⏱ ${r.time} min</span>
+          <span>🍽 ${r.servings} portion${r.servings > 1 ? 's' : ''}</span>
+        </div>
+        <h4>Ingrédients</h4>
+        <ul>${r.ingredients.map(i => `<li>${escapeHtml(i)}</li>`).join('')}</ul>
+        <h4>Préparation</h4>
+        <ol>${r.steps.map(s => `<li>${escapeHtml(s)}</li>`).join('')}</ol>
+        ${r.tip ? `<div class="tip">${escapeHtml(r.tip)}</div>` : ''}
+        ${allergensHtml}
+        <div class="actions">
+          <button type="button" class="btn primary" data-recipe-action="shopping" data-recipe-id="${r.id}">+ Ajouter aux courses</button>
+          <button type="button" class="btn ghost" data-recipe-action="fav" data-recipe-id="${r.id}">
+            ${state.favoriteRecipes.includes(r.id) ? '♥ Retirer des favoris' : '♡ Ajouter aux favoris'}
+          </button>
+        </div>
+      </div>
+    `;
+    openContentModal(r.name, html);
+  }
+
+  function addRecipeToShopping(id) {
+    const r = RECIPES.find(x => x.id === id);
+    if (!r) return;
+    const existing = new Set(state.shopping);
+    r.ingredients.forEach(i => existing.add(i));
+    state.shopping = [...existing];
+    save();
+    renderShopping();
+  }
+
+  // Delegated recipe action buttons inside the modal
+  modalForm.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-recipe-action]');
+    if (!btn) return;
+    const id = btn.dataset.recipeId;
+    if (btn.dataset.recipeAction === 'shopping') {
+      addRecipeToShopping(id);
+      btn.textContent = '✓ Ajouté aux courses';
+      btn.disabled = true;
+    } else if (btn.dataset.recipeAction === 'fav') {
+      toggleFavoriteRecipe(id);
+      openRecipeDetail(id); // re-render detail to refresh button label
+    }
+  });
+
+  /* ---------- Daily quote (changes every day, same for everyone on a given day) ---------- */
+  function getDailyQuote() {
+    const now = new Date();
+    // Days since epoch in the user's local timezone (avoids UTC drift at midnight)
+    const dayIndex = Math.floor(
+      (now.getTime() - now.getTimezoneOffset() * 60000) / 86400000
+    );
+    return QUOTES[((dayIndex % QUOTES.length) + QUOTES.length) % QUOTES.length];
+  }
+
+  function renderDailyQuote() {
+    const quote = getDailyQuote();
+    const banner = document.getElementById('daily-quote');
+    if (banner) {
+      banner.innerHTML = `<span class="label">Pensée du jour</span><span>« ${escapeHtml(quote)} »</span>`;
+    }
+    const wellnessQuote = document.getElementById('quote');
+    if (wellnessQuote) {
+      wellnessQuote.textContent = `« ${quote} »`;
+    }
+  }
+
   /* ---------- Initial render ---------- */
   renderChildren();
   renderEvents();
@@ -450,4 +941,42 @@
   renderMealPlanner();
   renderShopping();
   renderMemories();
+  renderAgeFilters();
+  renderRecipes();
+  renderDailyQuote();
+
+  /* ---------- PWA: service worker + install prompt ---------- */
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('sw.js').catch((err) => {
+        console.warn('Service worker registration failed:', err);
+      });
+    });
+  }
+
+  let deferredInstallPrompt = null;
+  const installBtn = document.getElementById('install-btn');
+
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredInstallPrompt = e;
+    if (installBtn) installBtn.classList.remove('hidden');
+  });
+
+  if (installBtn) {
+    installBtn.addEventListener('click', async () => {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      try {
+        await deferredInstallPrompt.userChoice;
+      } catch { /* ignore */ }
+      deferredInstallPrompt = null;
+      installBtn.classList.add('hidden');
+    });
+  }
+
+  window.addEventListener('appinstalled', () => {
+    deferredInstallPrompt = null;
+    if (installBtn) installBtn.classList.add('hidden');
+  });
 })();

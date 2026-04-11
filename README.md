@@ -18,6 +18,26 @@ Prototype 100 % statique : HTML + CSS + JavaScript vanilla, données stockées e
 `localStorage`. Aucune dépendance, aucun build : ouvre `index.html` dans un
 navigateur.
 
+## PWA installable
+
+L'app est une **Progressive Web App** : elle s'installe sur mobile (Android,
+iOS) et desktop, fonctionne hors-ligne et se relance en plein écran.
+
+- Manifest : `manifest.webmanifest` (nom, icônes, couleurs, `display: standalone`)
+- Service worker : `sw.js` (cache app shell + stratégie network-first pour la
+  navigation, cache-first pour les assets)
+- Icônes : `icon.svg` + variante `maskable`
+- Un bouton **📲 Installer** apparaît automatiquement quand le navigateur
+  détecte que l'app est installable (événement `beforeinstallprompt`).
+
+Pour tester en local, sers les fichiers via HTTPS ou `localhost` (les service
+workers ne tournent pas depuis `file://`) :
+
+```sh
+python3 -m http.server 8080
+# puis ouvre http://localhost:8080
+```
+
 ## Design
 
 Style doux et minimaliste, palette pastel :
