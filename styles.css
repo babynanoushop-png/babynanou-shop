@@ -541,6 +541,191 @@ h1, h2, h3, h4 {
   border: 1px solid var(--line);
 }
 
+/* ===== Recipes ===== */
+.view-sub {
+  width: 100%;
+  margin: -0.6rem 0 0;
+  color: var(--ink-soft);
+  font-size: 0.92rem;
+}
+
+.age-filters {
+  display: flex;
+  gap: 0.5rem;
+  overflow-x: auto;
+  padding: 0.2rem 0 1.2rem;
+  scrollbar-width: none;
+}
+.age-filters::-webkit-scrollbar { display: none; }
+
+.age-chip {
+  flex: 0 0 auto;
+  background: var(--cream-soft);
+  border: 1px solid var(--line);
+  padding: 0.55rem 1rem;
+  border-radius: 999px;
+  font-family: var(--font-sans);
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: var(--forest-soft);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.2s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.age-chip:hover { background: var(--sand); }
+.age-chip.active {
+  background: var(--clay);
+  color: var(--cream);
+  border-color: transparent;
+  box-shadow: 0 6px 14px rgba(184, 116, 87, 0.25);
+}
+
+.recipe-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 1rem;
+}
+
+.recipe-card {
+  background: var(--sand);
+  border-radius: var(--radius-md);
+  padding: 1.3rem 1.2rem 1.1rem;
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  position: relative;
+  overflow: hidden;
+  min-height: 200px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.recipe-card:nth-child(4n+2) { background: var(--sage); }
+.recipe-card:nth-child(4n+3) { background: var(--peach); }
+.recipe-card:nth-child(4n)   { background: var(--cream-soft); border: 1px solid var(--line); }
+.recipe-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-md);
+}
+.recipe-card .recipe-emoji {
+  font-size: 2.4rem;
+  line-height: 1;
+  margin-bottom: 0.8rem;
+}
+.recipe-card h3 {
+  font-size: 1.15rem;
+  font-weight: 500;
+  margin-bottom: 0.35rem;
+  line-height: 1.2;
+}
+.recipe-card .recipe-meta {
+  display: flex;
+  gap: 0.8rem;
+  font-size: 0.75rem;
+  color: var(--forest-soft);
+  font-weight: 500;
+  margin-top: 0.6rem;
+  letter-spacing: 0.01em;
+}
+.recipe-card .recipe-meta span { display: inline-flex; gap: 0.25rem; align-items: center; }
+.recipe-card .fav-btn {
+  position: absolute;
+  top: 0.8rem;
+  right: 0.9rem;
+  background: rgba(255, 255, 255, 0.6);
+  border: 0;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  font-size: 1rem;
+  color: var(--clay-deep);
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  transition: all 0.15s ease;
+}
+.recipe-card .fav-btn:hover { background: var(--white); transform: scale(1.08); }
+.recipe-card .fav-btn.active {
+  background: var(--clay-deep);
+  color: var(--white);
+}
+
+.empty-state {
+  grid-column: 1 / -1;
+  text-align: center;
+  padding: 2rem 1rem;
+  color: var(--ink-soft);
+  font-style: italic;
+  font-family: var(--font-serif);
+}
+
+/* Recipe detail (inside the content modal) */
+.recipe-detail h4 {
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--clay-deep);
+  margin: 1.2rem 0 0.5rem;
+  font-family: var(--font-sans);
+  font-weight: 600;
+}
+.recipe-detail .meta {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+  color: var(--forest-soft);
+  font-size: 0.85rem;
+  margin-top: 0.4rem;
+}
+.recipe-detail .meta span {
+  background: var(--cream);
+  padding: 0.3rem 0.7rem;
+  border-radius: 999px;
+}
+.recipe-detail ul, .recipe-detail ol {
+  padding-left: 1.2rem;
+  margin: 0;
+  line-height: 1.55;
+}
+.recipe-detail ul li, .recipe-detail ol li {
+  margin-bottom: 0.35rem;
+  font-size: 0.92rem;
+  color: var(--ink);
+}
+.recipe-detail .tip {
+  background: var(--sage);
+  border-radius: 14px;
+  padding: 0.85rem 1rem;
+  font-size: 0.88rem;
+  color: var(--forest);
+  margin-top: 0.9rem;
+  font-family: var(--font-serif);
+  font-style: italic;
+}
+.recipe-detail .tip::before { content: "💡 "; font-style: normal; }
+.recipe-detail .allergens {
+  display: flex;
+  gap: 0.3rem;
+  flex-wrap: wrap;
+  margin-top: 0.4rem;
+}
+.recipe-detail .allergens span {
+  background: var(--peach);
+  color: var(--forest);
+  padding: 0.25rem 0.7rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 500;
+}
+.recipe-detail .actions {
+  display: flex;
+  gap: 0.6rem;
+  margin-top: 1.4rem;
+  flex-wrap: wrap;
+}
+
 /* ===== Wellness ===== */
 .wellness-grid {
   display: grid;
