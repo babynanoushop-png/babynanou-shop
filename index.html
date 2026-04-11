@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#f5e6d8" />
+  <title>Maman Zen — L'app des mamans organisées</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="app-header">
+    <div class="brand">
+      <span class="brand-mark">M</span>
+      <div>
+        <h1>Maman Zen</h1>
+        <p class="tagline">L'app des mamans organisées</p>
+      </div>
+    </div>
+    <nav class="tabs" id="tabs">
+      <button class="tab active" data-tab="children">Enfants</button>
+      <button class="tab" data-tab="calendar">Agenda</button>
+      <button class="tab" data-tab="tasks">Maison</button>
+      <button class="tab" data-tab="meals">Repas</button>
+      <button class="tab" data-tab="wellness">Bien-être</button>
+      <button class="tab" data-tab="memories">Souvenirs</button>
+    </nav>
+  </header>
+
+  <main class="app-main">
+    <!-- Suivi des enfants -->
+    <section id="children" class="view active">
+      <div class="view-head">
+        <h2>👶 Mes enfants</h2>
+        <button class="btn primary" data-action="add-child">+ Ajouter un enfant</button>
+      </div>
+      <div id="children-list" class="card-grid"></div>
+
+      <div id="child-detail" class="child-detail hidden">
+        <button class="btn ghost" data-action="back-children">← Retour</button>
+        <h3 id="child-detail-name"></h3>
+
+        <div class="trackers">
+          <div class="tracker-card">
+            <h4>🛌 Sommeil</h4>
+            <form data-tracker="sleep">
+              <label>Date <input type="date" name="date" required /></label>
+              <label>Heures <input type="number" name="hours" min="0" max="24" step="0.5" required /></label>
+              <button class="btn small">Enregistrer</button>
+            </form>
+            <ul class="entries" data-list="sleep"></ul>
+          </div>
+
+          <div class="tracker-card">
+            <h4>🍼 Repas</h4>
+            <form data-tracker="meals">
+              <label>Date <input type="date" name="date" required /></label>
+              <label>Repas <input type="text" name="label" placeholder="Purée carottes…" required /></label>
+              <button class="btn small">Enregistrer</button>
+            </form>
+            <ul class="entries" data-list="meals"></ul>
+          </div>
+
+          <div class="tracker-card">
+            <h4>💊 Santé</h4>
+            <form data-tracker="health">
+              <label>Date <input type="date" name="date" required /></label>
+              <label>Note <input type="text" name="label" placeholder="Doliprane, fièvre 38°…" required /></label>
+              <button class="btn small">Enregistrer</button>
+            </form>
+            <ul class="entries" data-list="health"></ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Agenda -->
+    <section id="calendar" class="view">
+      <div class="view-head">
+        <h2>📅 Agenda familial</h2>
+        <button class="btn primary" data-action="add-event">+ Nouveau rendez-vous</button>
+      </div>
+      <ul id="events-list" class="event-list"></ul>
+    </section>
+
+    <!-- Tâches maison -->
+    <section id="tasks" class="view">
+      <div class="view-head">
+        <h2>🧹 Tâches de la maison</h2>
+        <button class="btn primary" data-action="add-task">+ Nouvelle tâche</button>
+      </div>
+      <ul id="tasks-list" class="task-list"></ul>
+    </section>
+
+    <!-- Repas -->
+    <section id="meals" class="view">
+      <div class="view-head">
+        <h2>🍽️ Planner repas</h2>
+        <button class="btn primary" data-action="generate-list">Générer la liste de courses</button>
+      </div>
+      <div id="meal-planner" class="meal-grid"></div>
+
+      <div class="shopping">
+        <h3>🛒 Liste de courses</h3>
+        <ul id="shopping-list"></ul>
+      </div>
+    </section>
+
+    <!-- Bien-être -->
+    <section id="wellness" class="view">
+      <div class="view-head">
+        <h2>🧘 Espace bien-être</h2>
+      </div>
+      <div class="wellness-grid">
+        <article class="wellness-card">
+          <h3>⏱️ 10 min de sport</h3>
+          <p>Routine douce à faire à la maison : 1 min échauffement, 30s squats, 30s pause, 30s gainage, répéter.</p>
+          <button class="btn small" data-action="start-timer">Démarrer le timer</button>
+          <p id="timer-display" class="timer">10:00</p>
+        </article>
+        <article class="wellness-card">
+          <h3>🌿 Pause respiration</h3>
+          <p>Inspire 4s — bloque 4s — expire 6s. Répète 5 fois pour relâcher la tension.</p>
+        </article>
+        <article class="wellness-card">
+          <h3>💖 Pensée du jour</h3>
+          <p id="quote">« Tu fais déjà tellement. Sois douce avec toi-même. »</p>
+          <button class="btn small" data-action="new-quote">Nouvelle pensée</button>
+        </article>
+      </div>
+    </section>
+
+    <!-- Souvenirs -->
+    <section id="memories" class="view">
+      <div class="view-head">
+        <h2>📸 Souvenirs</h2>
+        <button class="btn primary" data-action="add-memory">+ Ajouter un souvenir</button>
+      </div>
+      <ul id="memories-list" class="memory-list"></ul>
+    </section>
+  </main>
+
+  <!-- Modal -->
+  <div id="modal" class="modal hidden">
+    <div class="modal-content">
+      <button class="modal-close" data-action="close-modal">×</button>
+      <h3 id="modal-title"></h3>
+      <form id="modal-form"></form>
+    </div>
+  </div>
+
+  <footer class="app-footer">
+    <p>Maman Zen · Pensée avec ❤️ pour les mamans · Données stockées en local</p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
