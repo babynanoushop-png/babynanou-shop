@@ -1,5 +1,5 @@
 /* Maman Zen — service worker (app shell, cache-first) */
-const CACHE = 'maman-zen-v1';
+const CACHE = 'maman-zen-v2';
 const ASSETS = [
   './',
   './index.html',
@@ -7,7 +7,10 @@ const ASSETS = [
   './app.js',
   './manifest.webmanifest',
   './icon.svg',
-  './icon-maskable.svg'
+  './icon-maskable.svg',
+  './icon-192.png',
+  './icon-512.png',
+  './icon-maskable-512.png'
 ];
 
 self.addEventListener('install', (event) => {
