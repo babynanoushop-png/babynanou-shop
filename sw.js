@@ -1,5 +1,5 @@
 /* Maman Zen — service worker (app shell, cache-first) */
-const CACHE = 'maman-zen-v2';
+const CACHE = 'maman-zen-v3';
 const ASSETS = [
   './',
   './index.html',

@@ -5,11 +5,36 @@
   const STORAGE_KEY = 'maman-zen-data-v1';
   const DAYS = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche'];
   const QUOTES = [
-    "« Tu fais déjà tellement. Sois douce avec toi-même. »",
-    "« Une maison joyeuse vaut mieux qu'une maison parfaite. »",
-    "« Respire. Tu fais de ton mieux, et c'est suffisant. »",
-    "« Prendre soin de soi n'est pas un luxe, c'est une nécessité. »",
-    "« Les petits moments deviennent les grands souvenirs. »"
+    "Tu fais déjà tellement. Sois douce avec toi-même.",
+    "Une maison joyeuse vaut mieux qu'une maison parfaite.",
+    "Respire. Tu fais de ton mieux, et c'est suffisant.",
+    "Prendre soin de soi n'est pas un luxe, c'est une nécessité.",
+    "Les petits moments deviennent les grands souvenirs.",
+    "Aujourd'hui, accorde-toi cinq minutes rien que pour toi.",
+    "Tu n'as pas à être parfaite pour être une maman formidable.",
+    "Chaque sourire de ton enfant est une victoire discrète.",
+    "Ralentir n'est pas reculer, c'est écouter.",
+    "Ton amour est la maison dans laquelle grandissent tes enfants.",
+    "Les meilleures journées ne sont pas toujours les plus productives.",
+    "Dire « non » est aussi une forme d'amour — envers soi.",
+    "Tu apprends chaque jour à devenir la maman que tu rêves d'être.",
+    "Les enfants n'ont pas besoin d'une maman parfaite, juste d'une maman présente.",
+    "Aujourd'hui est une nouvelle page. Respire, tourne-la en douceur.",
+    "La patience est une forme d'amour déguisée en silence.",
+    "Un câlin règle plus de choses qu'on ne l'imagine.",
+    "Ta charge mentale est invisible, mais elle est réelle. Pose-en un morceau.",
+    "Tu n'es pas seule. Des millions de mamans respirent avec toi.",
+    "Fais de la place à la joie, même dans les petits gestes.",
+    "Le désordre de la maison n'enlève rien à la beauté de tes journées.",
+    "Rire avec ses enfants, c'est déjà leur apprendre le bonheur.",
+    "Tu es la boussole de ton foyer — prends soin de toi d'abord.",
+    "Les bras d'une maman sont faits de patience et de tendresse.",
+    "Ce que tes enfants retiendront, c'est le temps, pas les choses.",
+    "Sois fière de tout ce que tu portes, même en silence.",
+    "Un jour à la fois. Parfois une heure à la fois. Ça compte aussi.",
+    "Le repos n'est pas une récompense, c'est un besoin.",
+    "Laisse filer la culpabilité, garde la tendresse.",
+    "Tu es exactement la maman dont tes enfants ont besoin."
   ];
 
   const defaultState = {
@@ -191,11 +216,7 @@
       renderShopping();
     },
 
-    'start-timer': () => startTimer(),
-    'new-quote': () => {
-      const q = QUOTES[Math.floor(Math.random() * QUOTES.length)];
-      document.getElementById('quote').textContent = q;
-    }
+    'start-timer': () => startTimer()
   };
 
   modal.addEventListener('click', (e) => {
@@ -443,6 +464,28 @@
   }
   function escapeAttr(s) { return escapeHtml(s); }
 
+  /* ---------- Daily quote (changes every day, same for everyone on a given day) ---------- */
+  function getDailyQuote() {
+    const now = new Date();
+    // Days since epoch in the user's local timezone (avoids UTC drift at midnight)
+    const dayIndex = Math.floor(
+      (now.getTime() - now.getTimezoneOffset() * 60000) / 86400000
+    );
+    return QUOTES[((dayIndex % QUOTES.length) + QUOTES.length) % QUOTES.length];
+  }
+
+  function renderDailyQuote() {
+    const quote = getDailyQuote();
+    const banner = document.getElementById('daily-quote');
+    if (banner) {
+      banner.innerHTML = `<span class="label">Pensée du jour</span><span>« ${escapeHtml(quote)} »</span>`;
+    }
+    const wellnessQuote = document.getElementById('quote');
+    if (wellnessQuote) {
+      wellnessQuote.textContent = `« ${quote} »`;
+    }
+  }
+
   /* ---------- Initial render ---------- */
   renderChildren();
   renderEvents();
@@ -450,6 +493,7 @@
   renderMealPlanner();
   renderShopping();
   renderMemories();
+  renderDailyQuote();
 
   /* ---------- PWA: service worker + install prompt ---------- */
   if ('serviceWorker' in navigator) {

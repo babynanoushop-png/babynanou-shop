@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#f1c6c0" />
+  <meta name="theme-color" content="#e9c5a8" />
   <title>Maman Zen — L'app des mamans organisées</title>
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" type="image/svg+xml" href="icon.svg" />
@@ -13,33 +13,39 @@
   <meta name="apple-mobile-web-app-title" content="Maman Zen" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="description" content="L'app des mamans organisées : suivi enfants, agenda familial, repas, bien-être et souvenirs." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <header class="app-header">
-    <div class="brand">
-      <span class="brand-mark">M</span>
-      <div>
-        <h1>Maman Zen</h1>
-        <p class="tagline">L'app des mamans organisées</p>
+  <div class="app-shell">
+    <header class="app-header">
+      <div class="brand">
+        <span class="brand-mark">M</span>
+        <div class="brand-text">
+          <h1>Maman Zen</h1>
+          <p class="tagline">L'app des mamans organisées</p>
+        </div>
+        <button id="install-btn" class="btn primary install-btn hidden" type="button">Installer</button>
       </div>
-      <button id="install-btn" class="btn primary install-btn hidden" type="button">📲 Installer</button>
-    </div>
-    <nav class="tabs" id="tabs">
-      <button class="tab active" data-tab="children">Enfants</button>
-      <button class="tab" data-tab="calendar">Agenda</button>
-      <button class="tab" data-tab="tasks">Maison</button>
-      <button class="tab" data-tab="meals">Repas</button>
-      <button class="tab" data-tab="wellness">Bien-être</button>
-      <button class="tab" data-tab="memories">Souvenirs</button>
-    </nav>
-  </header>
+      <p class="hero">Tout pour ta tribu,<br /><em>en un seul endroit.</em></p>
+      <nav class="tabs" id="tabs" aria-label="Sections">
+        <button class="tab active" data-tab="children"><span class="tab-ico">👶</span>Enfants</button>
+        <button class="tab" data-tab="calendar"><span class="tab-ico">📆</span>Agenda</button>
+        <button class="tab" data-tab="tasks"><span class="tab-ico">🏡</span>Maison</button>
+        <button class="tab" data-tab="meals"><span class="tab-ico">🍽</span>Repas</button>
+        <button class="tab" data-tab="wellness"><span class="tab-ico">🌿</span>Bien-être</button>
+        <button class="tab" data-tab="memories"><span class="tab-ico">📷</span>Souvenirs</button>
+      </nav>
+      <div class="daily-quote" id="daily-quote" aria-live="polite"></div>
+    </header>
 
-  <main class="app-main">
+    <main class="app-main">
     <!-- Suivi des enfants -->
     <section id="children" class="view active">
       <div class="view-head">
-        <h2>👶 Mes enfants</h2>
+        <h2>Mes enfants</h2>
         <button class="btn primary" data-action="add-child">+ Ajouter un enfant</button>
       </div>
       <div id="children-list" class="card-grid"></div>
@@ -85,7 +91,7 @@
     <!-- Agenda -->
     <section id="calendar" class="view">
       <div class="view-head">
-        <h2>📅 Agenda familial</h2>
+        <h2>Agenda familial</h2>
         <button class="btn primary" data-action="add-event">+ Nouveau rendez-vous</button>
       </div>
       <ul id="events-list" class="event-list"></ul>
@@ -94,7 +100,7 @@
     <!-- Tâches maison -->
     <section id="tasks" class="view">
       <div class="view-head">
-        <h2>🧹 Tâches de la maison</h2>
+        <h2>Tâches de la maison</h2>
         <button class="btn primary" data-action="add-task">+ Nouvelle tâche</button>
       </div>
       <ul id="tasks-list" class="task-list"></ul>
@@ -103,7 +109,7 @@
     <!-- Repas -->
     <section id="meals" class="view">
       <div class="view-head">
-        <h2>🍽️ Planner repas</h2>
+        <h2>Planner repas</h2>
         <button class="btn primary" data-action="generate-list">Générer la liste de courses</button>
       </div>
       <div id="meal-planner" class="meal-grid"></div>
@@ -117,23 +123,23 @@
     <!-- Bien-être -->
     <section id="wellness" class="view">
       <div class="view-head">
-        <h2>🧘 Espace bien-être</h2>
+        <h2>Espace bien-être</h2>
       </div>
       <div class="wellness-grid">
         <article class="wellness-card">
-          <h3>⏱️ 10 min de sport</h3>
+          <h3>10 min de sport</h3>
           <p>Routine douce à faire à la maison : 1 min échauffement, 30s squats, 30s pause, 30s gainage, répéter.</p>
           <button class="btn small" data-action="start-timer">Démarrer le timer</button>
           <p id="timer-display" class="timer">10:00</p>
         </article>
         <article class="wellness-card">
-          <h3>🌿 Pause respiration</h3>
+          <h3>Pause respiration</h3>
           <p>Inspire 4s — bloque 4s — expire 6s. Répète 5 fois pour relâcher la tension.</p>
         </article>
         <article class="wellness-card">
-          <h3>💖 Pensée du jour</h3>
-          <p id="quote">« Tu fais déjà tellement. Sois douce avec toi-même. »</p>
-          <button class="btn small" data-action="new-quote">Nouvelle pensée</button>
+          <h3>Pensée du jour</h3>
+          <p id="quote">« … »</p>
+          <p class="wellness-note">Elle change chaque matin 🌅</p>
         </article>
       </div>
     </section>
@@ -141,12 +147,17 @@
     <!-- Souvenirs -->
     <section id="memories" class="view">
       <div class="view-head">
-        <h2>📸 Souvenirs</h2>
+        <h2>Souvenirs</h2>
         <button class="btn primary" data-action="add-memory">+ Ajouter un souvenir</button>
       </div>
       <ul id="memories-list" class="memory-list"></ul>
     </section>
-  </main>
+    </main>
+
+    <footer class="app-footer">
+      <p>Maman Zen · Pensée avec ❤️ pour les mamans · Données stockées en local</p>
+    </footer>
+  </div>
 
   <!-- Modal -->
   <div id="modal" class="modal hidden">
@@ -156,10 +167,6 @@
       <form id="modal-form"></form>
     </div>
   </div>
-
-  <footer class="app-footer">
-    <p>Maman Zen · Pensée avec ❤️ pour les mamans · Données stockées en local</p>
-  </footer>
 
   <script src="app.js"></script>
 </body>
