@@ -55,6 +55,23 @@ body {
   letter-spacing: 0.5px;
 }
 
+.install-btn {
+  margin-left: auto;
+  font-size: 0.85rem;
+  padding: 0.5rem 1rem;
+}
+.install-btn.hidden { display: none; }
+
+.offline-banner {
+  background: var(--sage);
+  color: var(--white);
+  text-align: center;
+  padding: 0.5rem;
+  font-size: 0.85rem;
+  border-radius: 0 0 12px 12px;
+}
+.offline-banner.hidden { display: none; }
+
 .tagline {
   margin: 2px 0 0;
   color: var(--ink-soft);

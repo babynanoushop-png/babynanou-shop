@@ -1,0 +1,29 @@
+{
+  "name": "Maman Zen — L'app des mamans organisées",
+  "short_name": "Maman Zen",
+  "description": "Une app tout-en-un pour alléger la charge mentale des mamans : suivi enfants, agenda, repas, bien-être et souvenirs.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "id": "/maman-zen/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f5e6d8",
+  "theme_color": "#f1c6c0",
+  "lang": "fr",
+  "dir": "ltr",
+  "categories": ["lifestyle", "health", "productivity"],
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-maskable.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ]
+}
