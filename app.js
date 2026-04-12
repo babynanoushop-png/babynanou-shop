@@ -37,14 +37,19 @@
     "Tu es exactement la maman dont tes enfants ont besoin."
   ];
 
+  const FREE_CHILD_LIMIT = 1;
+  const FREE_MEMORY_LIMIT = 50;
+
   const defaultState = {
     children: [],
     events: [],
     tasks: [],
-    meals: {}, // { Lundi: { midi: '', soir: '' }, ... }
+    meals: {},
     shopping: [],
     memories: [],
-    favoriteRecipes: [] // array of recipe ids
+    favoriteRecipes: [],
+    plan: 'free',     // 'free' | 'premium' | 'famille'
+    trialEnd: null     // ISO date string, null if no trial
   };
 
   /* ---------- Recipes catalogue (baby & toddler, up to 6 years) ---------- */
@@ -459,6 +464,10 @@
     'close-modal': closeModal,
 
     'add-child': () => {
+      if (!isPremium() && state.children.length >= FREE_CHILD_LIMIT) {
+        showUpgradePrompt('Ajouter un enfant', 'Le plan gratuit est limité à 1 enfant. Passe à Premium pour en ajouter autant que tu veux.');
+        return;
+      }
       openModal('Nouvel enfant', [
         { name: 'name', label: 'Prénom', required: true },
         { name: 'birth', label: 'Date de naissance', type: 'date' }
@@ -506,6 +515,10 @@
     },
 
     'add-memory': () => {
+      if (!isPremium() && state.memories.length >= FREE_MEMORY_LIMIT) {
+        showUpgradePrompt('Ajouter un souvenir', 'Tu as atteint la limite de 50 souvenirs. Passe à Premium pour des souvenirs illimités.');
+        return;
+      }
       openModal('Nouveau souvenir', [
         { name: 'title', label: 'Titre', required: true, placeholder: 'Première dent !' },
         { name: 'date', label: 'Date', type: 'date' },
@@ -535,12 +548,227 @@
       renderShopping();
     },
 
-    'start-timer': () => startTimer()
+    'start-timer': () => startTimer(),
+
+    'toggle-dark': () => {
+      document.body.classList.toggle('dark');
+      const isDark = document.body.classList.contains('dark');
+      localStorage.setItem('maman-zen-dark', isDark ? '1' : '0');
+      const btn = document.getElementById('dark-toggle');
+      if (btn) btn.textContent = isDark ? '☀️' : '🌙';
+    },
+
+    'show-pricing': () => switchToView('pricing'),
+
+    'activate-premium': () => activateTrial('premium'),
+    'activate-famille': () => activateTrial('famille'),
+
+    'show-legal': (e) => {
+      e.preventDefault?.();
+      renderLegal();
+      switchToView('legal');
+    },
+    'close-legal': () => switchToView('children')
   };
+
+  function switchToView(id) {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+    const tab = document.querySelector(`.tab[data-tab="${id}"]`);
+    if (tab) tab.classList.add('active');
+    document.getElementById(id)?.classList.add('active');
+  }
+
+  /* ---------- Premium helpers ---------- */
+  function isPremium() {
+    if (state.plan === 'premium' || state.plan === 'famille') {
+      if (state.trialEnd) {
+        return new Date(state.trialEnd) > new Date();
+      }
+      return true;
+    }
+    return false;
+  }
+
+  function showUpgradePrompt(title, message) {
+    const html = `
+      <div class="upgrade-prompt">
+        <div class="upgrade-icon">✦</div>
+        <h4>${escapeHtml(title)}</h4>
+        <p>${escapeHtml(message)}</p>
+        <button type="button" class="btn primary" data-action="show-pricing" onclick="document.getElementById('modal').classList.add('hidden')">Découvrir Premium</button>
+      </div>
+    `;
+    openContentModal('Passer à Premium', html);
+  }
+
+  function activateTrial(plan) {
+    const trialEnd = new Date();
+    trialEnd.setDate(trialEnd.getDate() + 14);
+    state.plan = plan;
+    state.trialEnd = trialEnd.toISOString();
+    save();
+    updatePremiumUI();
+    openContentModal('Essai activé !', `
+      <div class="upgrade-prompt">
+        <div class="upgrade-icon">🎉</div>
+        <h4>Bienvenue dans ${plan === 'famille' ? 'Premium Famille' : 'Premium'} !</h4>
+        <p>Ton essai gratuit de 14 jours commence maintenant. Tu as accès à toutes les fonctionnalités jusqu'au ${formatDate(state.trialEnd)}.</p>
+        <p style="color:var(--ink-soft);font-size:0.82rem;margin-top:0.6rem">
+          (Démo : aucun paiement, aucune donnée bancaire, tout reste en local.)
+        </p>
+        <button type="button" class="btn primary" onclick="document.getElementById('modal').classList.add('hidden')">Super, merci !</button>
+      </div>
+    `);
+  }
+
+  function updatePremiumUI() {
+    const btn = document.querySelector('.premium-btn');
+    if (!btn) return;
+    const premium = isPremium();
+    if (premium) {
+      btn.innerHTML = '✓ ' + (state.plan === 'famille' ? 'Famille' : 'Premium');
+      btn.classList.add('is-premium');
+    } else {
+      btn.innerHTML = '✦ Premium';
+      btn.classList.remove('is-premium');
+    }
+    // Update pricing page buttons
+    const btnFree = document.getElementById('btn-plan-free');
+    const btnPrem = document.getElementById('btn-plan-premium');
+    const btnFam = document.getElementById('btn-plan-famille');
+    if (btnFree && btnPrem && btnFam) {
+      btnFree.className = 'btn plan-btn' + (!premium ? ' current' : '');
+      btnFree.disabled = !premium;
+      btnFree.textContent = !premium ? 'Plan actuel' : 'Plan gratuit';
+      btnPrem.className = 'btn plan-btn' + (state.plan === 'premium' && premium ? ' current' : ' primary');
+      btnPrem.disabled = state.plan === 'premium' && premium;
+      btnPrem.textContent = state.plan === 'premium' && premium ? 'Plan actuel' : 'Essai gratuit 14 jours';
+      btnFam.className = 'btn plan-btn' + (state.plan === 'famille' && premium ? ' current' : ' primary');
+      btnFam.disabled = state.plan === 'famille' && premium;
+      btnFam.textContent = state.plan === 'famille' && premium ? 'Plan actuel' : 'Essai gratuit 14 jours';
+    }
+  }
+
+  /* ---------- Pricing period toggle ---------- */
+  document.querySelector('.pricing-toggle')?.addEventListener('click', (e) => {
+    const btn = e.target.closest('.toggle-period');
+    if (!btn) return;
+    const period = btn.dataset.period;
+    document.querySelectorAll('.toggle-period').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('.price-amount[data-monthly]').forEach(el => {
+      el.textContent = el.dataset[period];
+    });
+    document.querySelectorAll('.plan-annual-note[data-monthly]').forEach(el => {
+      el.textContent = el.dataset[period];
+    });
+  });
+
+  /* ---------- Legal / CGV ---------- */
+  function renderLegal() {
+    const el = document.getElementById('legal-content');
+    if (!el || el.innerHTML.trim()) return;
+    el.innerHTML = `
+      <p class="last-updated">Dernière mise à jour : avril 2026</p>
+
+      <h3>1. Éditeur</h3>
+      <p>L'application <strong>Maman Zen</strong> est éditée par [Nom de ta société / ton nom], domiciliée à [adresse], France.<br />
+      Contact : [email@example.com]<br />
+      SIRET : [à compléter]</p>
+
+      <h3>2. Hébergement</h3>
+      <p>L'application est hébergée par GitHub Pages (GitHub Inc., San Francisco, CA, USA) pour la partie web statique.<br />
+      Les données utilisateur sont stockées <strong>localement sur l'appareil</strong> de l'utilisatrice (localStorage du navigateur). Aucune donnée n'est transmise à un serveur distant dans la version actuelle.</p>
+
+      <h3>3. Description du service</h3>
+      <p>Maman Zen est une application gratuite avec option d'abonnement payant (« Premium » et « Famille »). Elle propose des outils d'organisation familiale : suivi enfants, agenda, planner repas, recettes, bien-être et journal de souvenirs.</p>
+
+      <h3>4. Conditions d'abonnement</h3>
+      <ul>
+        <li><strong>Essai gratuit :</strong> 14 jours, sans engagement, sans carte bancaire.</li>
+        <li><strong>Premium :</strong> 4,99 €/mois ou 39 €/an (soit 3,29 €/mois).</li>
+        <li><strong>Premium Famille :</strong> 7,99 €/mois ou 69 €/an (soit 5,79 €/mois).</li>
+        <li>L'abonnement est reconduit tacitement chaque mois ou chaque année. Tu peux le résilier à tout moment depuis ton compte ; l'accès reste actif jusqu'à la fin de la période payée.</li>
+        <li>Paiements sécurisés via Stripe (ou Apple/Google pour les stores). Aucune donnée bancaire n'est stockée par Maman Zen.</li>
+      </ul>
+
+      <h3>5. Droit de rétractation</h3>
+      <p>Conformément à l'article L221-28 du Code de la consommation, le droit de rétractation ne peut être exercé pour les contenus numériques fournis immédiatement. Toutefois, Maman Zen offre une <strong>garantie satisfaite ou remboursée de 30 jours</strong> : contacte-nous et nous te remboursons intégralement.</p>
+
+      <h3>6. Résiliation</h3>
+      <p>Tu peux résilier ton abonnement à tout moment :</p>
+      <ul>
+        <li>Depuis l'application : onglet Premium → « Gérer mon abonnement ».</li>
+        <li>Par email : [email@example.com].</li>
+      </ul>
+      <p>Aucun frais de résiliation. L'accès Premium reste actif jusqu'à la fin de la période en cours.</p>
+
+      <h3>7. Données personnelles & RGPD</h3>
+      <p>Maman Zen respecte le Règlement Général sur la Protection des Données (RGPD).</p>
+      <ul>
+        <li><strong>Données collectées :</strong> dans la version actuelle, aucune donnée n'est envoyée à un serveur. Tout est stocké localement.</li>
+        <li><strong>Avec la sync cloud (Premium) :</strong> les données seront chiffrées et stockées sur des serveurs situés en Union Européenne.</li>
+        <li><strong>Tes droits :</strong> accès, rectification, suppression, portabilité, opposition. Contacte-nous par email pour exercer ces droits.</li>
+        <li><strong>Sous-traitants :</strong> Stripe (paiements, USA — certifié DPF), hébergeur cloud à définir (UE).</li>
+        <li><strong>Cookies :</strong> Maman Zen n'utilise aucun cookie publicitaire ni aucun tracker. localStorage est utilisé uniquement pour sauvegarder tes données d'utilisation.</li>
+      </ul>
+
+      <h3>8. Données sensibles (enfants)</h3>
+      <p>L'application peut contenir des informations relatives à des enfants (prénoms, dates de naissance, données de santé). Ces données sont considérées comme sensibles au sens du RGPD. Elles ne sont <strong>jamais partagées avec des tiers</strong> et ne sont <strong>jamais utilisées à des fins commerciales ou publicitaires</strong>.</p>
+
+      <h3>9. Propriété intellectuelle</h3>
+      <p>L'ensemble du contenu (textes, recettes, design, code) est la propriété de l'éditeur. Toute reproduction est interdite sans autorisation.</p>
+
+      <h3>10. Limitation de responsabilité</h3>
+      <p>Les recettes et conseils fournis dans l'application ne se substituent pas à un avis médical. En cas de doute sur l'alimentation ou la santé de ton enfant, consulte un professionnel de santé.</p>
+
+      <h3>11. Droit applicable</h3>
+      <p>Les présentes conditions sont régies par le droit français. Tout litige sera soumis aux tribunaux compétents de [ville], France.</p>
+    `;
+  }
 
   modal.addEventListener('click', (e) => {
     if (e.target === modal) closeModal();
   });
+
+  /* ---------- Age helper ---------- */
+  function childAge(birthStr) {
+    if (!birthStr) return '';
+    const birth = new Date(birthStr);
+    const now = new Date();
+    let months = (now.getFullYear() - birth.getFullYear()) * 12 + now.getMonth() - birth.getMonth();
+    if (now.getDate() < birth.getDate()) months--;
+    if (months < 0) return '';
+    if (months < 1) {
+      const days = Math.floor((now - birth) / 86400000);
+      return `${days} jour${days > 1 ? 's' : ''}`;
+    }
+    if (months < 24) return `${months} mois`;
+    const years = Math.floor(months / 12);
+    const rem = months % 12;
+    return rem > 0 ? `${years} an${years > 1 ? 's' : ''} et ${rem} mois` : `${years} an${years > 1 ? 's' : ''}`;
+  }
+
+  /* ---------- Upcoming events ---------- */
+  function renderUpcoming() {
+    const el = document.getElementById('upcoming-events');
+    if (!el) return;
+    const now = new Date().toISOString();
+    const upcoming = state.events
+      .filter(e => e.date >= now)
+      .slice(0, 4);
+    if (upcoming.length === 0) { el.innerHTML = ''; return; }
+    el.innerHTML = upcoming.map(ev =>
+      `<div class="upcoming-chip" data-tab-target="calendar">
+        <span class="date-chip">${formatDateTime(ev.date)}</span>
+        <span>${escapeHtml(ev.title)}</span>
+      </div>`
+    ).join('');
+    el.querySelectorAll('.upcoming-chip').forEach(chip => {
+      chip.addEventListener('click', () => switchToView('calendar'));
+    });
+  }
 
   /* ---------- Children render ---------- */
   function renderChildren() {
@@ -551,12 +779,13 @@
       return;
     }
     state.children.forEach(child => {
+      const age = childAge(child.birth);
       const card = document.createElement('div');
       card.className = 'child-card';
       card.innerHTML = `
         <div class="avatar">${child.name.charAt(0).toUpperCase()}</div>
         <h3>${escapeHtml(child.name)}</h3>
-        <p>${child.birth ? formatDate(child.birth) : 'Date non renseignée'}</p>
+        <p>${age || (child.birth ? formatDate(child.birth) : 'Date non renseignée')}</p>
       `;
       card.addEventListener('click', () => openChild(child.id));
       list.appendChild(card);
@@ -944,6 +1173,15 @@
   renderAgeFilters();
   renderRecipes();
   renderDailyQuote();
+  renderUpcoming();
+  updatePremiumUI();
+
+  // Restore dark mode preference
+  if (localStorage.getItem('maman-zen-dark') === '1') {
+    document.body.classList.add('dark');
+    const btn = document.getElementById('dark-toggle');
+    if (btn) btn.textContent = '☀️';
+  }
 
   /* ---------- PWA: service worker + install prompt ---------- */
   if ('serviceWorker' in navigator) {

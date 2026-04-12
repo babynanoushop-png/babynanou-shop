@@ -28,6 +28,8 @@
           <p class="tagline">L'app des mamans organisées</p>
         </div>
         <button id="install-btn" class="btn primary install-btn hidden" type="button">Installer</button>
+        <button class="btn icon-btn" id="dark-toggle" data-action="toggle-dark" type="button" title="Mode nuit">🌙</button>
+        <button class="btn premium-btn" data-action="show-pricing" type="button">✦ Premium</button>
       </div>
       <p class="hero">Tout pour ta tribu,<br /><em>en un seul endroit.</em></p>
       <nav class="tabs" id="tabs" aria-label="Sections">
@@ -40,6 +42,7 @@
         <button class="tab" data-tab="memories"><span class="tab-ico">📷</span>Souvenirs</button>
       </nav>
       <div class="daily-quote" id="daily-quote" aria-live="polite"></div>
+      <div id="upcoming-events" class="upcoming-events"></div>
     </header>
 
     <main class="app-main">
@@ -163,10 +166,107 @@
       </div>
       <ul id="memories-list" class="memory-list"></ul>
     </section>
+    <!-- Pricing -->
+    <section id="pricing" class="view">
+      <div class="pricing-hero">
+        <span class="pricing-star">✦</span>
+        <h2>Passe à Premium</h2>
+        <p>14 jours d'essai gratuit, sans engagement. Annule quand tu veux.</p>
+      </div>
+
+      <div class="pricing-toggle">
+        <button class="toggle-period active" data-period="monthly">Mensuel</button>
+        <button class="toggle-period" data-period="annual">Annuel <span class="badge-save">-35%</span></button>
+      </div>
+
+      <div class="pricing-grid">
+        <!-- Gratuit -->
+        <div class="plan-card">
+          <h3>Gratuit</h3>
+          <div class="plan-price"><span class="price-amount">0 €</span></div>
+          <ul class="plan-features">
+            <li class="included">1 enfant</li>
+            <li class="included">24 recettes</li>
+            <li class="included">Agenda illimité</li>
+            <li class="included">Tâches maison</li>
+            <li class="included">Planner repas de la semaine</li>
+            <li class="included">Pensée du jour</li>
+            <li class="included">Timer bien-être</li>
+            <li class="included">50 souvenirs</li>
+            <li class="excluded">Historique 30 jours</li>
+            <li class="excluded">Pas de sync cloud</li>
+            <li class="excluded">Pas de partage famille</li>
+          </ul>
+          <button class="btn plan-btn current" id="btn-plan-free" disabled>Plan actuel</button>
+        </div>
+
+        <!-- Premium -->
+        <div class="plan-card featured">
+          <div class="plan-badge">Populaire</div>
+          <h3>Premium</h3>
+          <div class="plan-price">
+            <span class="price-amount" data-monthly="4,99 €" data-annual="3,29 €">4,99 €</span>
+            <span class="price-period">/mois</span>
+          </div>
+          <p class="plan-annual-note" data-monthly="" data-annual="soit 39 € facturés par an"></p>
+          <ul class="plan-features">
+            <li class="included">Enfants illimités</li>
+            <li class="included">500+ recettes</li>
+            <li class="included">Filtres allergènes</li>
+            <li class="included">Menus de la semaine clés en main</li>
+            <li class="included">Historique illimité</li>
+            <li class="included">Courbes sommeil &amp; repas</li>
+            <li class="included">Carnet de santé exportable</li>
+            <li class="included">Rappels vaccinaux</li>
+            <li class="included">Sync cloud chiffrée</li>
+            <li class="included">Souvenirs illimités</li>
+            <li class="included">Séances bien-être audio</li>
+            <li class="excluded">Pas de partage famille</li>
+          </ul>
+          <button class="btn primary plan-btn" id="btn-plan-premium" data-action="activate-premium">Essai gratuit 14 jours</button>
+        </div>
+
+        <!-- Famille -->
+        <div class="plan-card">
+          <h3>Famille</h3>
+          <div class="plan-price">
+            <span class="price-amount" data-monthly="7,99 €" data-annual="5,79 €">7,99 €</span>
+            <span class="price-period">/mois</span>
+          </div>
+          <p class="plan-annual-note" data-monthly="" data-annual="soit 69 € facturés par an"></p>
+          <ul class="plan-features">
+            <li class="included">Tout Premium +</li>
+            <li class="included">Jusqu'à 5 membres</li>
+            <li class="included">Calendrier partagé famille</li>
+            <li class="included">Répartition co-parent</li>
+            <li class="included">Accès nounou / grands-parents</li>
+            <li class="included">Export livre photo annuel</li>
+            <li class="included">Fiches experts (pédiatre, psy)</li>
+          </ul>
+          <button class="btn primary plan-btn" id="btn-plan-famille" data-action="activate-famille">Essai gratuit 14 jours</button>
+        </div>
+      </div>
+
+      <p class="pricing-guarantee">Satisfaite ou remboursée pendant 30 jours. Données hébergées en France. Résiliation en 1 clic.</p>
+    </section>
+
+    <!-- CGV / Mentions légales -->
+    <section id="legal" class="view">
+      <div class="view-head">
+        <h2>Mentions légales</h2>
+        <button class="btn ghost" data-action="close-legal">← Retour</button>
+      </div>
+      <div class="legal-content" id="legal-content"></div>
+    </section>
     </main>
 
     <footer class="app-footer">
       <p>Maman Zen · Pensée avec ❤️ pour les mamans · Données stockées en local</p>
+      <div class="footer-links">
+        <a href="#" data-action="show-legal">Mentions légales & CGV</a>
+        <span>·</span>
+        <a href="#" data-action="show-pricing">Nos offres</a>
+      </div>
     </footer>
   </div>
 
