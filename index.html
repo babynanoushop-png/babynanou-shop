@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#e9c5a8" />
   <title>Maman Zen — L'app des mamans organisées</title>
   <link rel="manifest" href="manifest.webmanifest" />
@@ -19,7 +19,27 @@
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <div class="app-shell">
+
+  <!-- Onboarding (first visit) -->
+  <div id="onboarding" class="onboarding hidden">
+    <div class="onboarding-inner">
+      <div class="onboarding-brand"><span class="brand-mark large">M</span></div>
+      <h1>Bienvenue sur<br /><em>Maman Zen</em></h1>
+      <p class="onboarding-sub">L'app qui allège ta charge mentale.<br />Organise, cuisine, respire — tout est là.</p>
+      <div class="onboarding-features">
+        <div class="ob-feat"><span>👶</span>Suivi enfants</div>
+        <div class="ob-feat"><span>📆</span>Agenda</div>
+        <div class="ob-feat"><span>🥣</span>Recettes</div>
+        <div class="ob-feat"><span>🍽</span>Repas</div>
+        <div class="ob-feat"><span>🌿</span>Bien-être</div>
+        <div class="ob-feat"><span>📷</span>Souvenirs</div>
+      </div>
+      <button class="btn primary onboarding-start" id="onboarding-start" type="button">Commencer</button>
+      <p class="onboarding-note">Gratuit · Données privées · Fonctionne hors-ligne</p>
+    </div>
+  </div>
+
+  <div class="app-shell" id="app-shell">
     <header class="app-header">
       <div class="brand">
         <span class="brand-mark">M</span>
@@ -32,7 +52,7 @@
         <button class="btn premium-btn" data-action="show-pricing" type="button">✦ Premium</button>
       </div>
       <p class="hero">Tout pour ta tribu,<br /><em>en un seul endroit.</em></p>
-      <nav class="tabs" id="tabs" aria-label="Sections">
+      <nav class="tabs desktop-tabs" id="tabs" aria-label="Sections">
         <button class="tab active" data-tab="children"><span class="tab-ico">👶</span>Enfants</button>
         <button class="tab" data-tab="calendar"><span class="tab-ico">📆</span>Agenda</button>
         <button class="tab" data-tab="tasks"><span class="tab-ico">🏡</span>Maison</button>
@@ -50,44 +70,76 @@
     <section id="children" class="view active">
       <div class="view-head">
         <h2>Mes enfants</h2>
-        <button class="btn primary" data-action="add-child">+ Ajouter un enfant</button>
+        <button class="btn primary" data-action="add-child">+ Ajouter</button>
       </div>
       <div id="children-list" class="card-grid"></div>
 
       <div id="child-detail" class="child-detail hidden">
-        <button class="btn ghost" data-action="back-children">← Retour</button>
+        <div class="child-detail-header">
+          <button class="btn ghost" data-action="back-children">← Retour</button>
+          <button class="btn ghost danger" data-action="delete-child" title="Supprimer cet enfant">Supprimer</button>
+        </div>
         <h3 id="child-detail-name"></h3>
+        <p id="child-detail-age" class="child-detail-age"></p>
 
-        <div class="trackers">
-          <div class="tracker-card">
-            <h4>🛌 Sommeil</h4>
-            <form data-tracker="sleep">
+        <!-- Sub-tabs within child detail -->
+        <nav class="child-tabs" id="child-tabs">
+          <button class="child-tab active" data-ctab="trackers">Suivi</button>
+          <button class="child-tab" data-ctab="growth">Croissance</button>
+          <button class="child-tab" data-ctab="diversification">Diversification</button>
+        </nav>
+
+        <div id="ctab-trackers" class="child-view active">
+          <div class="trackers">
+            <div class="tracker-card">
+              <h4>🛌 Sommeil</h4>
+              <form data-tracker="sleep">
+                <label>Date <input type="date" name="date" required /></label>
+                <label>Heures <input type="number" name="hours" min="0" max="24" step="0.5" required /></label>
+                <button class="btn small">Enregistrer</button>
+              </form>
+              <ul class="entries" data-list="sleep"></ul>
+            </div>
+            <div class="tracker-card">
+              <h4>🍼 Repas</h4>
+              <form data-tracker="meals">
+                <label>Date <input type="date" name="date" required /></label>
+                <label>Repas <input type="text" name="label" placeholder="Purée carottes…" required /></label>
+                <button class="btn small">Enregistrer</button>
+              </form>
+              <ul class="entries" data-list="meals"></ul>
+            </div>
+            <div class="tracker-card">
+              <h4>💊 Santé</h4>
+              <form data-tracker="health">
+                <label>Date <input type="date" name="date" required /></label>
+                <label>Note <input type="text" name="label" placeholder="Doliprane, fièvre 38°…" required /></label>
+                <button class="btn small">Enregistrer</button>
+              </form>
+              <ul class="entries" data-list="health"></ul>
+            </div>
+          </div>
+        </div>
+
+        <div id="ctab-growth" class="child-view">
+          <div class="growth-section">
+            <h4>📏 Poids & taille</h4>
+            <form id="growth-form">
               <label>Date <input type="date" name="date" required /></label>
-              <label>Heures <input type="number" name="hours" min="0" max="24" step="0.5" required /></label>
+              <label>Poids (kg) <input type="number" name="weight" min="0" max="50" step="0.1" /></label>
+              <label>Taille (cm) <input type="number" name="height" min="0" max="180" step="0.5" /></label>
               <button class="btn small">Enregistrer</button>
             </form>
-            <ul class="entries" data-list="sleep"></ul>
+            <div class="growth-chart-wrap">
+              <canvas id="growth-chart" width="600" height="260"></canvas>
+            </div>
+            <ul class="entries" id="growth-entries"></ul>
           </div>
+        </div>
 
-          <div class="tracker-card">
-            <h4>🍼 Repas</h4>
-            <form data-tracker="meals">
-              <label>Date <input type="date" name="date" required /></label>
-              <label>Repas <input type="text" name="label" placeholder="Purée carottes…" required /></label>
-              <button class="btn small">Enregistrer</button>
-            </form>
-            <ul class="entries" data-list="meals"></ul>
-          </div>
-
-          <div class="tracker-card">
-            <h4>💊 Santé</h4>
-            <form data-tracker="health">
-              <label>Date <input type="date" name="date" required /></label>
-              <label>Note <input type="text" name="label" placeholder="Doliprane, fièvre 38°…" required /></label>
-              <button class="btn small">Enregistrer</button>
-            </form>
-            <ul class="entries" data-list="health"></ul>
-          </div>
+        <div id="ctab-diversification" class="child-view">
+          <p class="view-sub">Coche les aliments que ton bébé a déjà goûtés.</p>
+          <div id="diversification-list" class="diversification-grid"></div>
         </div>
       </div>
     </section>
@@ -96,7 +148,7 @@
     <section id="calendar" class="view">
       <div class="view-head">
         <h2>Agenda familial</h2>
-        <button class="btn primary" data-action="add-event">+ Nouveau rendez-vous</button>
+        <button class="btn primary" data-action="add-event">+ Nouveau</button>
       </div>
       <ul id="events-list" class="event-list"></ul>
     </section>
@@ -107,6 +159,17 @@
         <h2>Tâches de la maison</h2>
         <button class="btn primary" data-action="add-task">+ Nouvelle tâche</button>
       </div>
+      <div class="task-presets" id="task-presets">
+        <span class="preset-label">Suggestions :</span>
+        <button class="preset-chip" data-preset="Lessive">🧺 Lessive</button>
+        <button class="preset-chip" data-preset="Aspirateur">🧹 Aspirateur</button>
+        <button class="preset-chip" data-preset="Courses">🛒 Courses</button>
+        <button class="preset-chip" data-preset="Vaisselle">🍽 Vaisselle</button>
+        <button class="preset-chip" data-preset="Bain des enfants">🛁 Bain</button>
+        <button class="preset-chip" data-preset="Préparer les repas">👩‍🍳 Repas</button>
+        <button class="preset-chip" data-preset="Ranger les jouets">🧸 Jouets</button>
+        <button class="preset-chip" data-preset="Sortir les poubelles">🗑 Poubelles</button>
+      </div>
       <ul id="tasks-list" class="task-list"></ul>
     </section>
 
@@ -114,12 +177,14 @@
     <section id="meals" class="view">
       <div class="view-head">
         <h2>Planner repas</h2>
-        <button class="btn primary" data-action="generate-list">Générer la liste de courses</button>
+        <button class="btn primary" data-action="generate-list">Générer la liste</button>
       </div>
       <div id="meal-planner" class="meal-grid"></div>
-
       <div class="shopping">
-        <h3>🛒 Liste de courses</h3>
+        <div class="shopping-head">
+          <h3>🛒 Liste de courses</h3>
+          <button class="btn small" data-action="copy-shopping" title="Copier la liste">📋 Copier</button>
+        </div>
         <ul id="shopping-list"></ul>
       </div>
     </section>
@@ -127,8 +192,11 @@
     <!-- Recettes -->
     <section id="recipes" class="view">
       <div class="view-head">
-        <h2>Recettes bébé &amp; enfant</h2>
+        <h2>Recettes bébé & enfant</h2>
         <p class="view-sub">Des idées simples, saines, adaptées à chaque âge.</p>
+      </div>
+      <div class="recipe-search-wrap">
+        <input type="search" id="recipe-search" class="recipe-search" placeholder="Rechercher une recette…" />
       </div>
       <nav class="age-filters" id="age-filters" aria-label="Filtrer par âge"></nav>
       <div id="recipes-list" class="recipe-grid"></div>
@@ -149,11 +217,18 @@
         <article class="wellness-card">
           <h3>Pause respiration</h3>
           <p>Inspire 4s — bloque 4s — expire 6s. Répète 5 fois pour relâcher la tension.</p>
+          <button class="btn small" data-action="start-breathing">Commencer</button>
+          <p id="breathing-display" class="timer breathing-display"></p>
         </article>
         <article class="wellness-card">
           <h3>Pensée du jour</h3>
           <p id="quote">« … »</p>
           <p class="wellness-note">Elle change chaque matin 🌅</p>
+        </article>
+        <article class="wellness-card">
+          <h3>Bruit blanc</h3>
+          <p>Aide bébé à s'endormir avec un bruit de fond apaisant.</p>
+          <button class="btn small" data-action="toggle-whitenoise" id="whitenoise-btn">Démarrer</button>
         </article>
       </div>
     </section>
@@ -162,10 +237,11 @@
     <section id="memories" class="view">
       <div class="view-head">
         <h2>Souvenirs</h2>
-        <button class="btn primary" data-action="add-memory">+ Ajouter un souvenir</button>
+        <button class="btn primary" data-action="add-memory">+ Ajouter</button>
       </div>
       <ul id="memories-list" class="memory-list"></ul>
     </section>
+
     <!-- Pricing -->
     <section id="pricing" class="view">
       <div class="pricing-hero">
@@ -173,14 +249,11 @@
         <h2>Passe à Premium</h2>
         <p>14 jours d'essai gratuit, sans engagement. Annule quand tu veux.</p>
       </div>
-
       <div class="pricing-toggle">
         <button class="toggle-period active" data-period="monthly">Mensuel</button>
         <button class="toggle-period" data-period="annual">Annuel <span class="badge-save">-35%</span></button>
       </div>
-
       <div class="pricing-grid">
-        <!-- Gratuit -->
         <div class="plan-card">
           <h3>Gratuit</h3>
           <div class="plan-price"><span class="price-amount">0 €</span></div>
@@ -189,7 +262,7 @@
             <li class="included">24 recettes</li>
             <li class="included">Agenda illimité</li>
             <li class="included">Tâches maison</li>
-            <li class="included">Planner repas de la semaine</li>
+            <li class="included">Planner repas</li>
             <li class="included">Pensée du jour</li>
             <li class="included">Timer bien-être</li>
             <li class="included">50 souvenirs</li>
@@ -199,8 +272,6 @@
           </ul>
           <button class="btn plan-btn current" id="btn-plan-free" disabled>Plan actuel</button>
         </div>
-
-        <!-- Premium -->
         <div class="plan-card featured">
           <div class="plan-badge">Populaire</div>
           <h3>Premium</h3>
@@ -213,9 +284,9 @@
             <li class="included">Enfants illimités</li>
             <li class="included">500+ recettes</li>
             <li class="included">Filtres allergènes</li>
-            <li class="included">Menus de la semaine clés en main</li>
+            <li class="included">Menus clés en main</li>
             <li class="included">Historique illimité</li>
-            <li class="included">Courbes sommeil &amp; repas</li>
+            <li class="included">Courbes sommeil & repas</li>
             <li class="included">Carnet de santé exportable</li>
             <li class="included">Rappels vaccinaux</li>
             <li class="included">Sync cloud chiffrée</li>
@@ -225,8 +296,6 @@
           </ul>
           <button class="btn primary plan-btn" id="btn-plan-premium" data-action="activate-premium">Essai gratuit 14 jours</button>
         </div>
-
-        <!-- Famille -->
         <div class="plan-card">
           <h3>Famille</h3>
           <div class="plan-price">
@@ -246,11 +315,10 @@
           <button class="btn primary plan-btn" id="btn-plan-famille" data-action="activate-famille">Essai gratuit 14 jours</button>
         </div>
       </div>
-
       <p class="pricing-guarantee">Satisfaite ou remboursée pendant 30 jours. Données hébergées en France. Résiliation en 1 clic.</p>
     </section>
 
-    <!-- CGV / Mentions légales -->
+    <!-- CGV -->
     <section id="legal" class="view">
       <div class="view-head">
         <h2>Mentions légales</h2>
@@ -266,8 +334,30 @@
         <a href="#" data-action="show-legal">Mentions légales & CGV</a>
         <span>·</span>
         <a href="#" data-action="show-pricing">Nos offres</a>
+        <span>·</span>
+        <a href="#" data-action="export-data">Exporter mes données</a>
       </div>
     </footer>
+  </div>
+
+  <!-- Bottom navigation (mobile) -->
+  <nav class="bottom-nav" id="bottom-nav" aria-label="Navigation mobile">
+    <button class="bnav-btn active" data-tab="children"><span class="bnav-ico">👶</span><span class="bnav-label">Enfants</span></button>
+    <button class="bnav-btn" data-tab="calendar"><span class="bnav-ico">📆</span><span class="bnav-label">Agenda</span></button>
+    <button class="bnav-btn" data-tab="meals"><span class="bnav-ico">🍽</span><span class="bnav-label">Repas</span></button>
+    <button class="bnav-btn" data-tab="recipes"><span class="bnav-ico">🥣</span><span class="bnav-label">Recettes</span></button>
+    <button class="bnav-btn" data-tab="more"><span class="bnav-ico">⋯</span><span class="bnav-label">Plus</span></button>
+  </nav>
+
+  <!-- "More" drawer (mobile) -->
+  <div id="more-drawer" class="more-drawer hidden">
+    <div class="more-drawer-inner">
+      <button class="btn ghost more-close" data-action="close-drawer">× Fermer</button>
+      <button class="drawer-item" data-tab="tasks"><span>🏡</span>Maison</button>
+      <button class="drawer-item" data-tab="wellness"><span>🌿</span>Bien-être</button>
+      <button class="drawer-item" data-tab="memories"><span>📷</span>Souvenirs</button>
+      <button class="drawer-item" data-tab="pricing"><span>✦</span>Premium</button>
+    </div>
   </div>
 
   <!-- Modal -->

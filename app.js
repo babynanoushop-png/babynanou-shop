@@ -568,16 +568,83 @@
       renderLegal();
       switchToView('legal');
     },
-    'close-legal': () => switchToView('children')
+    'close-legal': () => switchToView('children'),
+
+    'delete-child': () => {
+      if (!activeChildId) return;
+      const child = state.children.find(c => c.id === activeChildId);
+      if (!child) return;
+      const confirmed = confirm(`Supprimer ${child.name} et toutes ses données ?`);
+      if (!confirmed) return;
+      state.children = state.children.filter(c => c.id !== activeChildId);
+      activeChildId = null;
+      save();
+      document.getElementById('child-detail').classList.add('hidden');
+      document.getElementById('children-list').style.display = '';
+      renderChildren();
+    },
+
+    'copy-shopping': () => {
+      if (state.shopping.length === 0) return;
+      const text = '🛒 Liste de courses Maman Zen\n' + state.shopping.map(i => '• ' + i).join('\n');
+      navigator.clipboard?.writeText(text).then(() => {
+        const btn = document.querySelector('[data-action="copy-shopping"]');
+        if (btn) { btn.textContent = '✓ Copié !'; setTimeout(() => { btn.textContent = '📋 Copier'; }, 2000); }
+      });
+    },
+
+    'export-data': (e) => {
+      e.preventDefault?.();
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'maman-zen-export-' + new Date().toISOString().slice(0, 10) + '.json';
+      a.click();
+      URL.revokeObjectURL(url);
+    },
+
+    'start-breathing': () => startBreathing(),
+
+    'toggle-whitenoise': () => toggleWhiteNoise(),
+
+    'close-drawer': () => {
+      document.getElementById('more-drawer')?.classList.add('hidden');
+    }
   };
 
   function switchToView(id) {
     document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.bnav-btn').forEach(b => b.classList.remove('active'));
     document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
     const tab = document.querySelector(`.tab[data-tab="${id}"]`);
     if (tab) tab.classList.add('active');
+    const bnav = document.querySelector(`.bnav-btn[data-tab="${id}"]`);
+    if (bnav) bnav.classList.add('active');
     document.getElementById(id)?.classList.add('active');
+    document.getElementById('more-drawer')?.classList.add('hidden');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   }
+
+  /* ---------- Bottom nav ---------- */
+  document.getElementById('bottom-nav')?.addEventListener('click', (e) => {
+    const btn = e.target.closest('.bnav-btn');
+    if (!btn) return;
+    const tab = btn.dataset.tab;
+    if (tab === 'more') {
+      document.getElementById('more-drawer')?.classList.remove('hidden');
+      return;
+    }
+    switchToView(tab);
+  });
+
+  document.getElementById('more-drawer')?.addEventListener('click', (e) => {
+    const item = e.target.closest('.drawer-item');
+    if (item) { switchToView(item.dataset.tab); return; }
+    if (e.target.id === 'more-drawer') {
+      document.getElementById('more-drawer').classList.add('hidden');
+    }
+  });
 
   /* ---------- Premium helpers ---------- */
   function isPremium() {
@@ -800,6 +867,13 @@
     const detail = document.getElementById('child-detail');
     detail.classList.remove('hidden');
     document.getElementById('child-detail-name').textContent = child.name;
+    const ageEl = document.getElementById('child-detail-age');
+    if (ageEl) ageEl.textContent = childAge(child.birth) || '';
+    // Reset sub-tabs to first
+    document.querySelectorAll('.child-tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.child-view').forEach(v => v.classList.remove('active'));
+    document.querySelector('.child-tab')?.classList.add('active');
+    document.getElementById('ctab-trackers')?.classList.add('active');
     ['sleep', 'meals', 'health'].forEach(renderTracker);
   }
 
@@ -1033,11 +1107,19 @@
   }
 
   function getFilteredRecipes() {
-    if (activeRecipeFilter === 'all') return RECIPES;
+    let list = RECIPES;
     if (activeRecipeFilter === 'fav') {
-      return RECIPES.filter(r => state.favoriteRecipes.includes(r.id));
+      list = list.filter(r => state.favoriteRecipes.includes(r.id));
+    } else if (activeRecipeFilter !== 'all') {
+      list = list.filter(r => r.category === activeRecipeFilter);
     }
-    return RECIPES.filter(r => r.category === activeRecipeFilter);
+    if (recipeSearchQuery) {
+      list = list.filter(r =>
+        r.name.toLowerCase().includes(recipeSearchQuery) ||
+        r.ingredients.some(i => i.toLowerCase().includes(recipeSearchQuery))
+      );
+    }
+    return list;
   }
 
   function renderRecipes() {
@@ -1163,6 +1245,265 @@
     }
   }
 
+  /* ---------- Child sub-tabs ---------- */
+  document.getElementById('child-tabs')?.addEventListener('click', (e) => {
+    const btn = e.target.closest('.child-tab');
+    if (!btn) return;
+    document.querySelectorAll('.child-tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.child-view').forEach(v => v.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('ctab-' + btn.dataset.ctab)?.classList.add('active');
+    if (btn.dataset.ctab === 'growth') renderGrowthChart();
+    if (btn.dataset.ctab === 'diversification') renderDiversification();
+  });
+
+  /* ---------- Growth tracker ---------- */
+  document.getElementById('growth-form')?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const child = state.children.find(c => c.id === activeChildId);
+    if (!child) return;
+    if (!child.growth) child.growth = [];
+    const fd = new FormData(e.target);
+    const entry = { id: uid(), date: fd.get('date'), weight: parseFloat(fd.get('weight')) || null, height: parseFloat(fd.get('height')) || null };
+    if (!entry.weight && !entry.height) return;
+    child.growth.push(entry);
+    child.growth.sort((a, b) => a.date.localeCompare(b.date));
+    save();
+    e.target.reset();
+    renderGrowthChart();
+    renderGrowthEntries();
+  });
+
+  function renderGrowthChart() {
+    const canvas = document.getElementById('growth-chart');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    const child = state.children.find(c => c.id === activeChildId);
+    const data = child?.growth || [];
+    const W = canvas.width, H = canvas.height;
+    ctx.clearRect(0, 0, W, H);
+
+    if (data.length < 2) {
+      ctx.fillStyle = getComputedStyle(document.body).getPropertyValue('--ink-soft');
+      ctx.font = '14px DM Sans, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('Ajoute au moins 2 mesures pour voir la courbe', W / 2, H / 2);
+      renderGrowthEntries();
+      return;
+    }
+
+    const pad = { t: 30, r: 20, b: 30, l: 50 };
+    const drawW = W - pad.l - pad.r;
+    const drawH = H - pad.t - pad.b;
+
+    function drawLine(points, color, label) {
+      if (points.length < 2) return;
+      const xs = points.map((_, i) => pad.l + (i / (points.length - 1)) * drawW);
+      const vals = points.map(p => p.v);
+      const min = Math.min(...vals) * 0.95;
+      const max = Math.max(...vals) * 1.05;
+      const range = max - min || 1;
+
+      ctx.beginPath();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 2.5;
+      ctx.lineJoin = 'round';
+      points.forEach((p, i) => {
+        const x = xs[i];
+        const y = pad.t + drawH - ((p.v - min) / range) * drawH;
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+
+      points.forEach((p, i) => {
+        const x = xs[i];
+        const y = pad.t + drawH - ((p.v - min) / range) * drawH;
+        ctx.beginPath();
+        ctx.arc(x, y, 4, 0, Math.PI * 2);
+        ctx.fillStyle = color;
+        ctx.fill();
+      });
+
+      ctx.fillStyle = color;
+      ctx.font = 'bold 11px DM Sans, sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillText(label, pad.l, pad.t - 10);
+    }
+
+    const weightPts = data.filter(d => d.weight).map(d => ({ v: d.weight }));
+    const heightPts = data.filter(d => d.height).map(d => ({ v: d.height }));
+    const cs = getComputedStyle(document.body);
+    drawLine(weightPts, cs.getPropertyValue('--clay-deep').trim() || '#b87457', 'Poids (kg)');
+    if (heightPts.length >= 2) {
+      ctx.save();
+      ctx.translate(drawW / 2 + pad.l, 0);
+      drawLine(heightPts, cs.getPropertyValue('--sage-deep').trim() || '#a6bb8e', 'Taille (cm)');
+      ctx.restore();
+    }
+
+    // X labels (dates)
+    ctx.fillStyle = cs.getPropertyValue('--ink-soft').trim() || '#7a6f64';
+    ctx.font = '10px DM Sans, sans-serif';
+    ctx.textAlign = 'center';
+    const dataPts = data.filter(d => d.weight || d.height);
+    dataPts.forEach((d, i) => {
+      const x = pad.l + (i / Math.max(dataPts.length - 1, 1)) * drawW;
+      ctx.fillText(formatDate(d.date), x, H - 8);
+    });
+
+    renderGrowthEntries();
+  }
+
+  function renderGrowthEntries() {
+    const list = document.getElementById('growth-entries');
+    if (!list) return;
+    const child = state.children.find(c => c.id === activeChildId);
+    const data = [...(child?.growth || [])].reverse();
+    list.innerHTML = '';
+    data.forEach(e => {
+      const li = document.createElement('li');
+      const parts = [];
+      if (e.weight) parts.push(e.weight + ' kg');
+      if (e.height) parts.push(e.height + ' cm');
+      li.innerHTML = `<span>${formatDate(e.date)} — ${parts.join(' · ')}</span><button title="Supprimer">×</button>`;
+      li.querySelector('button').addEventListener('click', () => {
+        child.growth = child.growth.filter(x => x.id !== e.id);
+        save();
+        renderGrowthChart();
+      });
+      list.appendChild(li);
+    });
+  }
+
+  /* ---------- Diversification checklist ---------- */
+  const DIVERSIFICATION_FOODS = [
+    { cat: 'Légumes', items: ['Carotte', 'Courgette', 'Haricots verts', 'Patate douce', 'Potimarron', 'Brocoli', 'Épinards', 'Petits pois', 'Poireau', 'Panais', 'Betterave', 'Aubergine'] },
+    { cat: 'Fruits', items: ['Pomme', 'Poire', 'Banane', 'Pêche', 'Abricot', 'Mangue', 'Fraise', 'Myrtille', 'Kiwi', 'Orange', 'Prune', 'Melon'] },
+    { cat: 'Féculents', items: ['Riz', 'Pâtes', 'Pomme de terre', 'Semoule', 'Quinoa', 'Pain', 'Flocons d\'avoine', 'Lentilles', 'Pois chiches'] },
+    { cat: 'Protéines', items: ['Poulet', 'Dinde', 'Bœuf', 'Jambon', 'Poisson blanc', 'Saumon', 'Œuf', 'Tofu'] },
+    { cat: 'Produits laitiers', items: ['Yaourt nature', 'Fromage frais', 'Comté', 'Emmental', 'Beurre'] },
+    { cat: 'Épices & herbes', items: ['Cannelle', 'Vanille', 'Basilic', 'Persil', 'Cumin', 'Curry doux'] }
+  ];
+
+  function renderDiversification() {
+    const el = document.getElementById('diversification-list');
+    if (!el) return;
+    const child = state.children.find(c => c.id === activeChildId);
+    if (!child) return;
+    if (!child.diversification) child.diversification = [];
+    el.innerHTML = '';
+    DIVERSIFICATION_FOODS.forEach(cat => {
+      const title = document.createElement('h4');
+      title.textContent = cat.cat;
+      title.style.cssText = 'grid-column:1/-1;margin:0.8rem 0 0.2rem;font-size:0.9rem;';
+      el.appendChild(title);
+      cat.items.forEach(food => {
+        const checked = child.diversification.includes(food);
+        const div = document.createElement('div');
+        div.className = 'diversif-item' + (checked ? ' checked' : '');
+        div.innerHTML = `<span class="check">${checked ? '✓' : '○'}</span>${escapeHtml(food)}`;
+        div.addEventListener('click', () => {
+          if (child.diversification.includes(food)) {
+            child.diversification = child.diversification.filter(f => f !== food);
+          } else {
+            child.diversification.push(food);
+          }
+          save();
+          renderDiversification();
+        });
+        el.appendChild(div);
+      });
+    });
+  }
+
+  /* ---------- Recipe search ---------- */
+  let recipeSearchQuery = '';
+  document.getElementById('recipe-search')?.addEventListener('input', (e) => {
+    recipeSearchQuery = e.target.value.toLowerCase().trim();
+    renderRecipes();
+  });
+
+  /* ---------- Task presets ---------- */
+  document.getElementById('task-presets')?.addEventListener('click', (e) => {
+    const chip = e.target.closest('.preset-chip');
+    if (!chip) return;
+    const label = chip.dataset.preset;
+    if (state.tasks.some(t => t.label === label && !t.done)) return;
+    state.tasks.push({ id: uid(), label, done: false });
+    save();
+    renderTasks();
+  });
+
+  /* ---------- Breathing exercise ---------- */
+  let breathingHandle = null;
+  function startBreathing() {
+    const display = document.getElementById('breathing-display');
+    if (!display) return;
+    if (breathingHandle) { clearInterval(breathingHandle); breathingHandle = null; display.textContent = ''; return; }
+    const phases = [
+      { text: 'Inspire…', dur: 4 },
+      { text: 'Bloque…', dur: 4 },
+      { text: 'Expire…', dur: 6 }
+    ];
+    let cycle = 0, phase = 0, sec = 0;
+    const maxCycles = 5;
+    display.textContent = phases[0].text + ' ' + phases[0].dur;
+    breathingHandle = setInterval(() => {
+      sec++;
+      if (sec >= phases[phase].dur) {
+        sec = 0;
+        phase++;
+        if (phase >= phases.length) { phase = 0; cycle++; }
+        if (cycle >= maxCycles) {
+          clearInterval(breathingHandle);
+          breathingHandle = null;
+          display.textContent = 'Bravo 🌿';
+          return;
+        }
+      }
+      display.textContent = phases[phase].text + ' ' + (phases[phase].dur - sec);
+    }, 1000);
+  }
+
+  /* ---------- White noise generator ---------- */
+  let whiteNoiseCtx = null, whiteNoiseNode = null;
+  function toggleWhiteNoise() {
+    const btn = document.getElementById('whitenoise-btn');
+    if (whiteNoiseNode) {
+      whiteNoiseNode.disconnect();
+      whiteNoiseCtx.close();
+      whiteNoiseNode = null;
+      whiteNoiseCtx = null;
+      if (btn) btn.textContent = 'Démarrer';
+      return;
+    }
+    whiteNoiseCtx = new (window.AudioContext || window.webkitAudioContext)();
+    const bufferSize = 2 * whiteNoiseCtx.sampleRate;
+    const buffer = whiteNoiseCtx.createBuffer(1, bufferSize, whiteNoiseCtx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
+    whiteNoiseNode = whiteNoiseCtx.createBufferSource();
+    whiteNoiseNode.buffer = buffer;
+    whiteNoiseNode.loop = true;
+    const gain = whiteNoiseCtx.createGain();
+    gain.gain.value = 0.15;
+    whiteNoiseNode.connect(gain);
+    gain.connect(whiteNoiseCtx.destination);
+    whiteNoiseNode.start();
+    if (btn) btn.textContent = 'Arrêter';
+  }
+
+  /* ---------- Onboarding ---------- */
+  function showOnboardingIfNeeded() {
+    if (localStorage.getItem('maman-zen-onboarded')) return;
+    const ob = document.getElementById('onboarding');
+    if (ob) ob.classList.remove('hidden');
+  }
+  document.getElementById('onboarding-start')?.addEventListener('click', () => {
+    localStorage.setItem('maman-zen-onboarded', '1');
+    document.getElementById('onboarding')?.classList.add('hidden');
+  });
+
   /* ---------- Initial render ---------- */
   renderChildren();
   renderEvents();
@@ -1175,6 +1516,8 @@
   renderDailyQuote();
   renderUpcoming();
   updatePremiumUI();
+
+  showOnboardingIfNeeded();
 
   // Restore dark mode preference
   if (localStorage.getItem('maman-zen-dark') === '1') {
