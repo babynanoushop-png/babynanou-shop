@@ -458,6 +458,20 @@
   const actions = {
     'close-modal': closeModal,
 
+    'buy-product': () => {
+      openModal('Obtenir le Kit Maman Zen', [
+        { name: 'name', label: 'Ton prénom', required: true, placeholder: 'Sophie' },
+        { name: 'email', label: 'Ton email', type: 'email', required: true, placeholder: 'ton@email.com' }
+      ], (data) => {
+        alert(
+          `Merci ${data.name} 🌿\n\n` +
+          `Ton Kit Maman Zen (17,90 €) est réservé à ton nom.\n` +
+          `Tu recevras le lien de paiement sécurisé sur ${data.email} dans quelques minutes.\n\n` +
+          `Accès immédiat dès la confirmation du paiement.`
+        );
+      });
+    },
+
     'add-child': () => {
       openModal('Nouvel enfant', [
         { name: 'name', label: 'Prénom', required: true },
